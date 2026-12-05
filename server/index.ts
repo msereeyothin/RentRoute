@@ -1,0 +1,55 @@
+import "dotenv/config";
+import express from "express";
+import mongoose from "mongoose";
+import cors from "cors";
+import session from "express-session";
+
+const CONNECTION_STRING =
+  process.env.DATABASE_CONNECTION_STRING || "mongodb://127.0.0.1:27017/rentroute";
+const PORT = process.env.PORT || 4000;
+
+const app = express();
+
+app.use(
+  cors({
+    credentials: true,
+    origin: process.env.CLIENT_URL || "http://localhost:3000",
+  })
+);
+
+const sessionOptions: session.SessionOptions = {
+  secret: process.env.SESSION_SECRET || "rentroute-dev-secret",
+  resave: false,
+  saveUninitialized: false,
+};
+
+if (process.env.SERVER_ENV !== "development") {
+  sessionOptions.proxy = true;
+  sessionOptions.cookie = {
+    sameSite: "none",
+    secure: true,
+  };
+}
+
+app.use(session(sessionOptions));
+app.use(express.json());
+
+app.get("/api/health", (_req, res) => {
+  res.json({
+    status: "ok",
+    dbState: mongoose.connection.readyState,
+  });
+});
+
+async function start() {
+  await mongoose.connect(CONNECTION_STRING);
+  console.log(`Connected to MongoDB`);
+  app.listen(PORT, () => {
+    console.log(`RentRoute server running on http://localhost:${PORT}`);
+  });
+}
+
+start().catch((err) => {
+  console.error("Failed to start server:", err);
+  process.exit(1);
+});
