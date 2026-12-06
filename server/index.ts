@@ -3,6 +3,16 @@ import express from "express";
 import mongoose from "mongoose";
 import cors from "cors";
 import session from "express-session";
+import UserRoutes from "./users/routes";
+import HomeRoutes from "./home/routes";
+
+// Ensure all domain & association models are registered with Mongoose
+import "./users/model";
+import "./buildings/model";
+import "./destinations/model";
+import "./units/model";
+import "./inquiries/model";
+import "./commutes/model";
 
 const CONNECTION_STRING =
   process.env.DATABASE_CONNECTION_STRING || "mongodb://127.0.0.1:27017/rentroute";
@@ -41,9 +51,12 @@ app.get("/api/health", (_req, res) => {
   });
 });
 
+UserRoutes(app);
+HomeRoutes(app);
+
 async function start() {
   await mongoose.connect(CONNECTION_STRING);
-  console.log(`Connected to MongoDB`);
+  console.log("Connected to MongoDB");
   app.listen(PORT, () => {
     console.log(`RentRoute server running on http://localhost:${PORT}`);
   });
