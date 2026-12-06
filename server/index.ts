@@ -5,6 +5,11 @@ import cors from "cors";
 import session from "express-session";
 import UserRoutes from "./users/routes";
 import HomeRoutes from "./home/routes";
+import BuildingRoutes from "./buildings/routes";
+import DestinationRoutes from "./destinations/routes";
+import CommuteRoutes from "./commutes/routes";
+import UnitRoutes from "./units/routes";
+import InquiryRoutes from "./inquiries/routes";
 
 // Ensure all domain & association models are registered with Mongoose
 import "./users/model";
@@ -53,6 +58,11 @@ app.get("/api/health", (_req, res) => {
 
 UserRoutes(app);
 HomeRoutes(app);
+BuildingRoutes(app);
+DestinationRoutes(app);
+CommuteRoutes(app);
+UnitRoutes(app);
+InquiryRoutes(app);
 
 async function start() {
   await mongoose.connect(CONNECTION_STRING);

@@ -10,10 +10,27 @@ import {
   FiHome,
   FiInbox,
   FiArrowRight,
+  FiClock,
 } from "react-icons/fi";
 import { useAuthStore } from "@/store/useAuthStore";
 import { getHomeFeed } from "@/services/userService";
-import type { HomeFeedResponse } from "@/types";
+import {
+  getLandlordBuildings,
+  getSavedBuildings,
+} from "@/services/buildingService";
+import { getCommutes, getDestinations } from "@/services/destinationService";
+import { getLandlordUnits } from "@/services/listingService";
+import { getInquiries } from "@/services/inquiryService";
+import { formatDate, formatMinutes } from "@/lib/format";
+import type {
+  BuildingCommuteRanking,
+  DestinationItem,
+  HomeFeedResponse,
+  LandlordUnitWithBuilding,
+  ManagedBuildingItem,
+  SavedBuildingEntry,
+  TourRequestItem,
+} from "@/types";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -24,22 +41,31 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-function formatDate(dateStr?: string) {
-  if (!dateStr) return "—";
-  const d = new Date(dateStr);
-  if (Number.isNaN(d.getTime())) return "—";
-  return d.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-}
-
 export default function HomePage() {
   const { currentUser, isHydrated } = useAuthStore();
   const [feed, setFeed] = useState<HomeFeedResponse | null>(null);
   const [feedError, setFeedError] = useState(false);
 
+  // Renter live home data
+  const [savedBuildings, setSavedBuildings] = useState<SavedBuildingEntry[]>(
+    []
+  );
+  const [destinations, setDestinations] = useState<DestinationItem[]>([]);
+  const [rankings, setRankings] = useState<BuildingCommuteRanking[]>([]);
+  const [renterInquiries, setRenterInquiries] = useState<TourRequestItem[]>([]);
+
+  // Landlord live home data
+  const [managedBuildings, setManagedBuildings] = useState<
+    ManagedBuildingItem[]
+  >([]);
+  const [pendingInquiries, setPendingInquiries] = useState<TourRequestItem[]>(
+    []
+  );
+  const [activeUnits, setActiveUnits] = useState<LandlordUnitWithBuilding[]>(
+    []
+  );
+
+  // Load public home feed
   useEffect(() => {
     let active = true;
     getHomeFeed()
@@ -53,6 +79,46 @@ export default function HomePage() {
       active = false;
     };
   }, []);
+
+  // Load role-specific dynamic home data when logged in
+  useEffect(() => {
+    if (!currentUser) return;
+    let active = true;
+
+    if (currentUser.role === "RENTER") {
+      Promise.all([
+        getSavedBuildings(currentUser._id),
+        getDestinations(currentUser._id),
+        getCommutes(currentUser._id),
+        getInquiries(currentUser._id),
+      ])
+        .then(([saved, dests, comm, inqs]) => {
+          if (!active) return;
+          setSavedBuildings(saved);
+          setDestinations(dests);
+          setRankings(comm.rankings);
+          setRenterInquiries(inqs);
+        })
+        .catch(() => {});
+    } else {
+      Promise.all([
+        getLandlordBuildings(currentUser._id),
+        getInquiries(currentUser._id, "PENDING"),
+        getLandlordUnits(currentUser._id, true),
+      ])
+        .then(([blds, inqs, units]) => {
+          if (!active) return;
+          setManagedBuildings(blds);
+          setPendingInquiries(inqs);
+          setActiveUnits(units);
+        })
+        .catch(() => {});
+    }
+
+    return () => {
+      active = false;
+    };
+  }, [currentUser]);
 
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 space-y-8 px-4 py-8 sm:px-6">
@@ -138,118 +204,321 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Role-Specific Personalized Cards */}
+      {/* Personalized Renter Home */}
       {currentUser?.role === "RENTER" && (
-        <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {/* Your Saved Buildings */}
           <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Your Saved Buildings</CardTitle>
-              <CardDescription>
-                Bookmark candidate apartments on the map to compare commutes.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
+            <CardHeader className="flex flex-row items-center justify-between gap-2">
+              <div>
+                <CardTitle className="text-base">
+                  Your Saved Buildings ({savedBuildings.length})
+                </CardTitle>
+                <CardDescription>Most recently bookmarked</CardDescription>
+              </div>
               <Link
                 href="/search"
-                className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                className="text-xs font-medium text-primary hover:underline"
               >
-                Explore apartments <FiArrowRight className="h-3.5 w-3.5" />
+                + Find more
               </Link>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {savedBuildings.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  No saved buildings yet. Search the map to save apartments.
+                </p>
+              ) : (
+                savedBuildings.slice(0, 4).map(({ building, savedAt }) => (
+                  <Link
+                    key={building.placeId}
+                    href={`/details/${encodeURIComponent(building.placeId)}`}
+                    className="flex items-center justify-between gap-2 rounded-lg border p-3 text-sm transition-colors hover:border-primary"
+                  >
+                    <div className="min-w-0">
+                      <div className="truncate font-medium">{building.name}</div>
+                      <div className="truncate text-xs text-muted-foreground">
+                        {building.address}
+                      </div>
+                    </div>
+                    <span className="shrink-0 text-xs text-muted-foreground">
+                      {formatDate(savedAt)}
+                    </span>
+                  </Link>
+                ))
+              )}
             </CardContent>
           </Card>
 
+          {/* Your Latest Commute Ranking */}
           <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Your Destinations</CardTitle>
-              <CardDescription>
-                Add campus, work, gym, and groceries with trips per week and travel mode.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Link
-                href="/destinations"
-                className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
-              >
-                Manage destinations <FiArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Latest Commute Ranking</CardTitle>
-              <CardDescription>
-                Rank saved buildings and highlight routes to every destination.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
+            <CardHeader className="flex flex-row items-center justify-between gap-2">
+              <div>
+                <CardTitle className="flex items-center gap-1.5 text-base">
+                  <FiClock className="h-4 w-4 text-muted-foreground" />
+                  Your Latest Ranking
+                </CardTitle>
+                <CardDescription>
+                  Total weekly round-trip commute
+                </CardDescription>
+              </div>
               <Link
                 href="/compare"
-                className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
               >
-                Open comparison map <FiArrowRight className="h-3.5 w-3.5" />
+                Full compare <FiArrowRight className="h-3 w-3" />
               </Link>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {rankings.length === 0 || destinations.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  Save buildings and add at least one destination to see your commute ranking here.
+                </p>
+              ) : (
+                rankings.slice(0, 4).map((row, idx) => (
+                  <Link
+                    key={row.placeId}
+                    href={`/details/${encodeURIComponent(row.placeId)}`}
+                    className="flex items-center justify-between gap-2 rounded-lg border p-3 text-sm transition-colors hover:border-primary"
+                  >
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-bold font-mono text-primary-foreground">
+                        {idx + 1}
+                      </span>
+                      <span className="truncate font-medium">{row.name}</span>
+                    </div>
+                    <span className="shrink-0 font-mono tabular-nums font-semibold">
+                      {formatMinutes(row.weeklyMinutes)}
+                    </span>
+                  </Link>
+                ))
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Your Destinations */}
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between gap-2">
+              <div>
+                <CardTitle className="text-base">
+                  Your Destinations ({destinations.length})
+                </CardTitle>
+                <CardDescription>Weekly trips & travel modes</CardDescription>
+              </div>
+              <Link
+                href="/destinations"
+                className="text-xs font-medium text-primary hover:underline"
+              >
+                Manage →
+              </Link>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {destinations.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  Add campus, office, gym, or groceries to calculate commutes.
+                </p>
+              ) : (
+                destinations.slice(0, 4).map((d) => (
+                  <div
+                    key={d._id}
+                    className="flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm"
+                  >
+                    <span className="truncate font-medium">{d.name}</span>
+                    <span className="shrink-0 font-mono text-xs text-muted-foreground capitalize">
+                      {d.tripsPerWeek}×/wk · {d.mode}
+                    </span>
+                  </div>
+                ))
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Recent Tour Request Updates */}
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between gap-2">
+              <div>
+                <CardTitle className="text-base">
+                  Tour Request Updates ({renterInquiries.length})
+                </CardTitle>
+                <CardDescription>Responses from landlords</CardDescription>
+              </div>
+              <Link
+                href="/profile"
+                className="text-xs font-medium text-primary hover:underline"
+              >
+                All requests →
+              </Link>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {renterInquiries.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  No tour requests yet. Open a claimed building to request a tour.
+                </p>
+              ) : (
+                renterInquiries.slice(0, 3).map((tr) => (
+                  <Link
+                    key={tr._id}
+                    href={`/details/${encodeURIComponent(tr.building.placeId)}`}
+                    className="block rounded-lg border p-3 text-sm transition-colors hover:border-primary"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="truncate font-medium">
+                        {tr.building.name}
+                        {tr.unit ? ` · Unit ${tr.unit.unitNumber}` : ""}
+                      </span>
+                      <Badge
+                        variant={
+                          tr.status === "ACCEPTED"
+                            ? "default"
+                            : tr.status === "DECLINED"
+                              ? "destructive"
+                              : "secondary"
+                        }
+                        className="shrink-0 text-xs"
+                      >
+                        {tr.status}
+                      </Badge>
+                    </div>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Preferred {formatDate(tr.preferredDate)}
+                      {tr.responseNote ? ` — "${tr.responseNote}"` : ""}
+                    </p>
+                  </Link>
+                ))
+              )}
             </CardContent>
           </Card>
         </section>
       )}
 
+      {/* Personalized Landlord Home */}
       {currentUser?.role === "LANDLORD" && (
         <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Managed Buildings</CardTitle>
-              <CardDescription>
-                Search Geoapify to claim your buildings and update amenities.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
+            <CardHeader className="flex flex-row items-center justify-between gap-2">
+              <div>
+                <CardTitle className="text-base">
+                  Managed Buildings ({managedBuildings.length})
+                </CardTitle>
+                <CardDescription>Buildings you&apos;ve claimed</CardDescription>
+              </div>
               <Link
                 href="/manage"
-                className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                className="text-xs font-medium text-primary hover:underline"
               >
-                Open building manager <FiArrowRight className="h-3.5 w-3.5" />
+                Manage →
               </Link>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {managedBuildings.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  Search Geoapify to claim your first building.
+                </p>
+              ) : (
+                managedBuildings.slice(0, 4).map((b) => (
+                  <Link
+                    key={b.placeId}
+                    href={`/manage?building=${encodeURIComponent(b.placeId)}`}
+                    className="block rounded-lg border p-3 text-sm transition-colors hover:border-primary"
+                  >
+                    <div className="truncate font-medium">{b.name}</div>
+                    <div className="truncate text-xs text-muted-foreground">
+                      {b.address}
+                    </div>
+                  </Link>
+                ))
+              )}
             </CardContent>
           </Card>
 
           <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Pending Tour Requests</CardTitle>
-              <CardDescription>
-                Review incoming tour requests from renters and respond with a note.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
+            <CardHeader className="flex flex-row items-center justify-between gap-2">
+              <div>
+                <CardTitle className="text-base">
+                  Pending Tour Requests ({pendingInquiries.length})
+                </CardTitle>
+                <CardDescription>Awaiting your response</CardDescription>
+              </div>
               <Link
-                href="/inquiries"
-                className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                href="/inquiries?status=PENDING"
+                className="text-xs font-medium text-primary hover:underline"
               >
-                View inquiries inbox <FiArrowRight className="h-3.5 w-3.5" />
+                Inbox →
               </Link>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {pendingInquiries.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  No pending tour requests right now.
+                </p>
+              ) : (
+                pendingInquiries.slice(0, 4).map((inq) => (
+                  <Link
+                    key={inq._id}
+                    href="/inquiries?status=PENDING"
+                    className="block rounded-lg border p-3 text-sm transition-colors hover:border-primary"
+                  >
+                    <div className="truncate font-medium">
+                      {inq.building.name}
+                      {inq.unit ? ` · #${inq.unit.unitNumber}` : ""}
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      {inq.renter?.displayName || "Renter"} ·{" "}
+                      {formatDate(inq.preferredDate)}
+                    </div>
+                  </Link>
+                ))
+              )}
             </CardContent>
           </Card>
 
           <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Public Landlord Profile</CardTitle>
-              <CardDescription>
-                Keep your company info and office contact details up to date.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
+            <CardHeader className="flex flex-row items-center justify-between gap-2">
+              <div>
+                <CardTitle className="text-base">
+                  Active Unit Listings ({activeUnits.length})
+                </CardTitle>
+                <CardDescription>Currently available</CardDescription>
+              </div>
               <Link
-                href="/profile"
-                className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                href="/manage"
+                className="text-xs font-medium text-primary hover:underline"
               >
-                Edit profile <FiArrowRight className="h-3.5 w-3.5" />
+                Edit units →
               </Link>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {activeUnits.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  Post unit availability from Manage Buildings.
+                </p>
+              ) : (
+                activeUnits.slice(0, 4).map((u) => (
+                  <Link
+                    key={u._id}
+                    href={`/details/${encodeURIComponent(u.building.placeId)}`}
+                    className="flex items-center justify-between gap-2 rounded-lg border p-3 text-sm transition-colors hover:border-primary"
+                  >
+                    <div className="min-w-0">
+                      <div className="truncate font-medium">
+                        {u.building.name} · #{u.unitNumber}
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        Avail {formatDate(u.availableDate)}
+                      </div>
+                    </div>
+                    <Badge variant="secondary" className="shrink-0 text-xs">
+                      {u.bedrooms === 0 ? "Studio" : `${u.bedrooms} BR`}
+                    </Badge>
+                  </Link>
+                ))
+              )}
             </CardContent>
           </Card>
         </section>
       )}
 
-      {/* Dynamic Community Feed (Live from MongoDB) */}
+      {/* Dynamic Community Feed (Live from MongoDB — shown for Anonymous & below logged-in dashboard) */}
       <section className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold tracking-tight">
@@ -274,7 +543,7 @@ export default function HomePage() {
                 feed.recentUnits.map((unit) => (
                   <Link
                     key={unit._id}
-                    href={`/details/${unit.building.placeId}`}
+                    href={`/details/${encodeURIComponent(unit.building.placeId)}`}
                     className="block rounded-lg border p-3 transition-colors hover:bg-muted/50"
                   >
                     <div className="flex items-center justify-between gap-2 text-sm font-medium">
@@ -309,7 +578,7 @@ export default function HomePage() {
                 feed.recentSaves.map((save) => (
                   <Link
                     key={save._id}
-                    href={`/details/${save.building.placeId}`}
+                    href={`/details/${encodeURIComponent(save.building.placeId)}`}
                     className="block rounded-lg border p-3 transition-colors hover:bg-muted/50"
                   >
                     <div className="truncate text-sm font-medium">
@@ -320,7 +589,8 @@ export default function HomePage() {
                     </p>
                     {save.renter && (
                       <p className="mt-1 text-xs text-muted-foreground">
-                        Saved by @{save.renter.username} · {formatDate(save.createdAt)}
+                        Saved by @{save.renter.username} ·{" "}
+                        {formatDate(save.createdAt)}
                       </p>
                     )}
                   </Link>
@@ -340,7 +610,9 @@ export default function HomePage() {
                 <FiUsers className="h-4 w-4 text-muted-foreground" />
                 Newest Members
               </CardTitle>
-              <CardDescription>Renters and landlords who just joined</CardDescription>
+              <CardDescription>
+                Renters and landlords who just joined
+              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-2.5">
               {feed?.newestUsers.length ? (

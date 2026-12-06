@@ -1,0 +1,243 @@
+"use client";
+
+import "leaflet/dist/leaflet.css";
+import { useEffect, useMemo } from "react";
+import { useRouter } from "next/navigation";
+import L from "leaflet";
+import {
+  MapContainer,
+  TileLayer,
+  Marker,
+  Popup,
+  Polyline,
+  Tooltip,
+  useMap,
+} from "react-leaflet";
+import {
+  useMapStore,
+  type MapBuildingPin,
+  type MapDestinationPin,
+} from "@/store/useMapStore";
+
+const BOSTON_CENTER: [number, number] = [42.3496, -71.0968];
+
+function createBuildingIcon(
+  pin: MapBuildingPin,
+  isSelected: boolean,
+  isHovered: boolean
+) {
+  const emphasized = isSelected || isHovered;
+  const size = isSelected ? 34 : isHovered ? 30 : 24;
+  const fill = isSelected
+    ? "#0f172a"
+    : pin.isSaved
+      ? "#2563eb"
+      : pin.isClaimed
+        ? "#059669"
+        : "#334155";
+  const ring = isSelected
+    ? "box-shadow: 0 0 0 6px rgba(15, 23, 42, 0.22);"
+    : isHovered
+      ? "box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.25);"
+      : "box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);";
+
+  return L.divIcon({
+    className: "rentroute-building-pin",
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+    html: `<div style="
+      width:${size}px;
+      height:${size}px;
+      border-radius:9999px;
+      background:${fill};
+      border:2.5px solid #ffffff;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:#ffffff;
+      font-size:${emphasized ? 12 : 10}px;
+      font-weight:700;
+      transition:transform 150ms ease;
+      ${ring}
+    ">${isSelected ? "★" : pin.isSaved ? "♥" : ""}</div>`,
+  });
+}
+
+function createDestinationIcon(dest: MapDestinationPin) {
+  const modeColors: Record<MapDestinationPin["mode"], string> = {
+    walk: "#16a34a",
+    bike: "#ea580c",
+    transit: "#7c3aed",
+    drive: "#0284c7",
+  };
+  const color = modeColors[dest.mode] || "#7c3aed";
+
+  return L.divIcon({
+    className: "rentroute-destination-pin",
+    iconSize: [26, 26],
+    iconAnchor: [13, 13],
+    html: `<div style="
+      width:26px;
+      height:26px;
+      border-radius:6px;
+      background:${color};
+      border:2px solid #ffffff;
+      box-shadow:0 2px 6px rgba(0,0,0,0.3);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:#ffffff;
+      font-size:11px;
+      font-weight:700;
+    ">${dest.name.charAt(0).toUpperCase()}</div>`,
+  });
+}
+
+function MapController() {
+  const map = useMap();
+  const buildings = useMapStore((s) => s.buildings);
+  const destinations = useMapStore((s) => s.destinations);
+  const focusPoint = useMapStore((s) => s.focusPoint);
+  const fitNonce = useMapStore((s) => s.fitNonce);
+  const padding = useMapStore((s) => s.padding);
+
+  // Keep Leaflet viewport synced when container resizes across breakpoints
+  useEffect(() => {
+    const container = map.getContainer();
+    const observer = new ResizeObserver(() => {
+      map.invalidateSize();
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [map]);
+
+  // Fit bounds when a page explicitly pushes a new pin set
+  useEffect(() => {
+    if (fitNonce === 0) return;
+    const points: [number, number][] = [
+      ...buildings.map((b): [number, number] => [b.lat, b.lon]),
+      ...destinations.map((d): [number, number] => [d.lat, d.lon]),
+    ];
+    if (points.length === 0) return;
+
+    const isDesktop = window.innerWidth >= 1024;
+    const padLeft = isDesktop ? padding.left : 24;
+    const padRight = isDesktop ? padding.right : 24;
+
+    if (points.length === 1) {
+      map.flyTo(points[0], 15, { duration: 0.5 });
+      return;
+    }
+
+    const bounds = L.latLngBounds(points);
+    map.fitBounds(bounds, {
+      paddingTopLeft: [padLeft, 36],
+      paddingBottomRight: [padRight, 36],
+      maxZoom: 16,
+      animate: true,
+    });
+  }, [fitNonce, buildings, destinations, padding.left, padding.right, map]);
+
+  // Focus on an individual point (e.g. selected building on Details or clicked destination)
+  useEffect(() => {
+    if (!focusPoint) return;
+    map.flyTo([focusPoint.lat, focusPoint.lon], focusPoint.zoom ?? 15, {
+      duration: 0.5,
+    });
+  }, [focusPoint, map]);
+
+  return null;
+}
+
+export default function MapView() {
+  const router = useRouter();
+  const buildings = useMapStore((s) => s.buildings);
+  const destinations = useMapStore((s) => s.destinations);
+  const routes = useMapStore((s) => s.routes);
+  const selectedPlaceId = useMapStore((s) => s.selectedPlaceId);
+  const hoveredPlaceId = useMapStore((s) => s.hoveredPlaceId);
+  const setHoveredPlaceId = useMapStore((s) => s.setHoveredPlaceId);
+
+  const routeColors = useMemo(
+    () => ({
+      walk: "#16a34a",
+      bike: "#ea580c",
+      transit: "#7c3aed",
+      drive: "#0284c7",
+    }),
+    []
+  );
+
+  return (
+    <MapContainer
+      center={BOSTON_CENTER}
+      zoom={13}
+      scrollWheelZoom
+      zoomControl={false}
+      className="h-full w-full z-0"
+    >
+      <TileLayer
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+      />
+      <MapController />
+
+      {/* Highlighted commute connector routes (Compare / Details) */}
+      {routes.map((route) => (
+        <Polyline
+          key={route.id}
+          positions={[route.from, route.to]}
+          pathOptions={{
+            color: routeColors[route.mode],
+            weight: 3,
+            dashArray: "6 6",
+            opacity: 0.85,
+          }}
+        >
+          <Tooltip sticky>{route.label}</Tooltip>
+        </Polyline>
+      ))}
+
+      {/* Building Pins */}
+      {buildings.map((pin) => {
+        const isSelected = pin.placeId === selectedPlaceId;
+        const isHovered = pin.placeId === hoveredPlaceId;
+        return (
+          <Marker
+            key={pin.placeId}
+            position={[pin.lat, pin.lon]}
+            icon={createBuildingIcon(pin, isSelected, isHovered)}
+            zIndexOffset={isSelected ? 1000 : isHovered ? 500 : 100}
+            eventHandlers={{
+              click: () =>
+                router.push(`/details/${encodeURIComponent(pin.placeId)}`),
+              mouseover: () => setHoveredPlaceId(pin.placeId),
+              mouseout: () => setHoveredPlaceId(null),
+            }}
+          >
+            <Popup>
+              <div className="space-y-1 text-xs">
+                <div className="font-semibold">{pin.name}</div>
+                <div className="text-muted-foreground">{pin.address}</div>
+              </div>
+            </Popup>
+          </Marker>
+        );
+      })}
+
+      {/* Destination Pins */}
+      {destinations.map((dest) => (
+        <Marker
+          key={dest.id}
+          position={[dest.lat, dest.lon]}
+          icon={createDestinationIcon(dest)}
+          zIndexOffset={300}
+        >
+          <Tooltip direction="top" offset={[0, -10]}>
+            {dest.name} ({dest.tripsPerWeek}×/wk · {dest.mode})
+          </Tooltip>
+        </Marker>
+      ))}
+    </MapContainer>
+  );
+}
