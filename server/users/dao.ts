@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
-import { UserModel, RenterModel, LandlordModel } from "./model";
-import type { UserRole } from "../middleware/auth";
+import { UserModel, RenterModel, LandlordModel } from "./model.js";
+import type { UserRole } from "../middleware/auth.js";
 
 export const PUBLIC_USER_PROJECTION = "-passwordHash -email -phone -__v";
 export const PRIVATE_USER_PROJECTION = "-passwordHash -__v";

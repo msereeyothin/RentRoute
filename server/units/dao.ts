@@ -1,5 +1,5 @@
-import { UnitListingModel } from "./model";
-import { PUBLIC_USER_PROJECTION, isValidObjectId } from "../users/dao";
+import { UnitListingModel } from "./model.js";
+import { PUBLIC_USER_PROJECTION, isValidObjectId } from "../users/dao.js";
 
 export interface UnitInput {
   unitNumber: string;

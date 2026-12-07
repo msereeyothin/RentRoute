@@ -1,6 +1,6 @@
-import { DestinationModel } from "./model";
-import { CommuteCacheModel } from "../commutes/model";
-import { isValidObjectId } from "../users/dao";
+import { DestinationModel } from "./model.js";
+import { CommuteCacheModel } from "../commutes/model.js";
+import { isValidObjectId } from "../users/dao.js";
 
 export type TravelMode = "walk" | "bike" | "transit" | "drive";
 

@@ -1,6 +1,6 @@
 import type { Express, Request, Response } from "express";
-import DestinationsDao, { type TravelMode } from "./dao";
-import { requireRenter, requireSelf } from "../middleware/auth";
+import DestinationsDao, { type TravelMode } from "./dao.js";
+import { requireRenter, requireSelf } from "../middleware/auth.js";
 
 const VALID_MODES = new Set<TravelMode>(["walk", "bike", "transit", "drive"]);
 export const MAX_RENTER_DESTINATIONS = 5;

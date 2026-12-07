@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { unitListingSchema } from "./schema";
+import { unitListingSchema } from "./schema.js";
 
 export const UnitListingModel =
   mongoose.models.UnitListing ||

@@ -1,12 +1,12 @@
 import type { Express, Request, Response } from "express";
-import InquiriesDao, { type InquiryStatus } from "./dao";
-import BuildingsDao from "../buildings/dao";
+import InquiriesDao, { type InquiryStatus } from "./dao.js";
+import BuildingsDao from "../buildings/dao.js";
 import {
   requireLandlord,
   requireLogin,
   requireRenter,
   requireSelf,
-} from "../middleware/auth";
+} from "../middleware/auth.js";
 
 const VALID_STATUSES = new Set<InquiryStatus>([
   "PENDING",

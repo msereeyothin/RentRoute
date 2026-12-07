@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { destinationSchema } from "./schema";
+import { destinationSchema } from "./schema.js";
 
 export const DestinationModel =
   mongoose.models.Destination ||

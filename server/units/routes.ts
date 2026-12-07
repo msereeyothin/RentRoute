@@ -1,7 +1,7 @@
 import type { Express, Request, Response } from "express";
-import UnitsDao from "./dao";
-import BuildingsDao from "../buildings/dao";
-import { requireLandlord } from "../middleware/auth";
+import UnitsDao from "./dao.js";
+import BuildingsDao from "../buildings/dao.js";
+import { requireLandlord } from "../middleware/auth.js";
 
 export default function UnitRoutes(app: Express) {
   const dao = UnitsDao();

@@ -1,15 +1,15 @@
 import type { Express, Request, Response } from "express";
-import BuildingsDao from "./dao";
+import BuildingsDao from "./dao.js";
 import {
   autocompleteAddress,
   getPlaceDetails,
   searchBuildings,
-} from "../services/geoapify";
+} from "../services/geoapify.js";
 import {
   requireLandlord,
   requireRenter,
   requireSelf,
-} from "../middleware/auth";
+} from "../middleware/auth.js";
 
 export default function BuildingRoutes(app: Express) {
   const dao = BuildingsDao();

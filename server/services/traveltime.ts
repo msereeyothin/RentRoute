@@ -1,4 +1,4 @@
-import type { TravelMode } from "../destinations/dao";
+import type { TravelMode } from "../destinations/dao.js";
 
 export interface GeoPoint {
   id: string;

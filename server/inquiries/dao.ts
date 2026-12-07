@@ -1,5 +1,5 @@
-import { TourRequestModel } from "./model";
-import { PUBLIC_USER_PROJECTION, isValidObjectId } from "../users/dao";
+import { TourRequestModel } from "./model.js";
+import { PUBLIC_USER_PROJECTION, isValidObjectId } from "../users/dao.js";
 
 export type InquiryStatus = "PENDING" | "ACCEPTED" | "DECLINED";
 

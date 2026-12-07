@@ -1,7 +1,7 @@
 import type { Express, Request, Response } from "express";
 import bcrypt from "bcryptjs";
-import UsersDao from "./dao";
-import { requireLogin, requireSelf, type UserRole } from "../middleware/auth";
+import UsersDao from "./dao.js";
+import { requireLogin, requireSelf, type UserRole } from "../middleware/auth.js";
 
 export default function UserRoutes(app: Express) {
   const dao = UsersDao();

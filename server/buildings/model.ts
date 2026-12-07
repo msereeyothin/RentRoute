@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { buildingSchema, savedBuildingSchema } from "./schema";
+import { buildingSchema, savedBuildingSchema } from "./schema.js";
 
 export const BuildingModel =
   mongoose.models.Building || mongoose.model("Building", buildingSchema);

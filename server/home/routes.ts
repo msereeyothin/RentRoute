@@ -1,6 +1,6 @@
 import type { Express, Request, Response } from "express";
-import UnitsDao from "../units/dao";
-import BuildingsDao from "../buildings/dao";
+import UnitsDao from "../units/dao.js";
+import BuildingsDao from "../buildings/dao.js";
 
 export default function HomeRoutes(app: Express) {
   const unitsDao = UnitsDao();

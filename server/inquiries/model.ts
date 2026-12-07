@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { tourRequestSchema } from "./schema";
+import { tourRequestSchema } from "./schema.js";
 
 export const TourRequestModel =
   mongoose.models.TourRequest ||

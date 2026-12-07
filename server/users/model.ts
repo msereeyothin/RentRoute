@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { userSchema, renterSchema, landlordSchema } from "./schema";
+import { userSchema, renterSchema, landlordSchema } from "./schema.js";
 
 export const UserModel =
   mongoose.models.User || mongoose.model("User", userSchema);

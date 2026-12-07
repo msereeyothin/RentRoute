@@ -1,13 +1,13 @@
 import type { Express, Request, Response } from "express";
-import { CommuteCacheModel } from "./model";
-import DestinationsDao, { type TravelMode } from "../destinations/dao";
-import BuildingsDao from "../buildings/dao";
-import { getPlaceDetails } from "../services/geoapify";
+import { CommuteCacheModel } from "./model.js";
+import DestinationsDao, { type TravelMode } from "../destinations/dao.js";
+import BuildingsDao from "../buildings/dao.js";
+import { getPlaceDetails } from "../services/geoapify.js";
 import {
   computeOneWayMinutesMultiBatch,
   type TravelTimeSearchTask,
-} from "../services/traveltime";
-import { requireRenter, requireSelf } from "../middleware/auth";
+} from "../services/traveltime.js";
+import { requireRenter, requireSelf } from "../middleware/auth.js";
 
 export const MAX_COMPARE_BUILDINGS = 5;
 export const MAX_ANON_DESTINATIONS = 3;

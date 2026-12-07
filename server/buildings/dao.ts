@@ -1,6 +1,6 @@
-import { BuildingModel, SavedBuildingModel } from "./model";
-import { UnitListingModel } from "../units/model";
-import { PUBLIC_USER_PROJECTION, isValidObjectId } from "../users/dao";
+import { BuildingModel, SavedBuildingModel } from "./model.js";
+import { UnitListingModel } from "../units/model.js";
+import { PUBLIC_USER_PROJECTION, isValidObjectId } from "../users/dao.js";
 
 export interface UpsertBuildingInput {
   placeId: string;

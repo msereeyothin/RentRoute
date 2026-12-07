@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { commuteCacheSchema } from "./schema";
+import { commuteCacheSchema } from "./schema.js";
 
 export const CommuteCacheModel =
   mongoose.models.CommuteCache ||

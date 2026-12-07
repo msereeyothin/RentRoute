@@ -4,21 +4,21 @@ import mongoose from "mongoose";
 import cors from "cors";
 import session from "express-session";
 import MongoStore from "connect-mongo";
-import UserRoutes from "./users/routes";
-import HomeRoutes from "./home/routes";
-import BuildingRoutes from "./buildings/routes";
-import DestinationRoutes from "./destinations/routes";
-import CommuteRoutes from "./commutes/routes";
-import UnitRoutes from "./units/routes";
-import InquiryRoutes from "./inquiries/routes";
+import UserRoutes from "./users/routes.js";
+import HomeRoutes from "./home/routes.js";
+import BuildingRoutes from "./buildings/routes.js";
+import DestinationRoutes from "./destinations/routes.js";
+import CommuteRoutes from "./commutes/routes.js";
+import UnitRoutes from "./units/routes.js";
+import InquiryRoutes from "./inquiries/routes.js";
 
 // Ensure all domain & association models are registered with Mongoose
-import "./users/model";
-import "./buildings/model";
-import "./destinations/model";
-import "./units/model";
-import "./inquiries/model";
-import "./commutes/model";
+import "./users/model.js";
+import "./buildings/model.js";
+import "./destinations/model.js";
+import "./units/model.js";
+import "./inquiries/model.js";
+import "./commutes/model.js";
 
 const CONNECTION_STRING =
   process.env.DATABASE_CONNECTION_STRING || "mongodb://127.0.0.1:27017/rentroute";
