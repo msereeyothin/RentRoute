@@ -21,14 +21,21 @@ import type {
   BuildingCommuteRanking,
   DestinationItem,
   SavedBuildingEntry,
+  UserRole,
 } from "@/types";
 import { buttonVariants } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 const MAX_COMPARE_BUILDINGS = 5;
+const RENTER_ROLES: UserRole[] = ["RENTER"];
 
-function CompareWorkspace({ idsParam }: { idsParam: string }) {
+function CompareWorkspace({
+  idsParam,
+  hasIdsParam,
+}: {
+  idsParam: string;
+  hasIdsParam: boolean;
+}) {
   const router = useRouter();
   const currentUser = useAuthStore((s) => s.currentUser);
 
@@ -67,13 +74,14 @@ function CompareWorkspace({ idsParam }: { idsParam: string }) {
 
         const savedPlaceIds = savedEntries.map((s) => s.building.placeId);
         const activeIds = (
-          urlIds.length > 0
+          hasIdsParam
             ? urlIds.filter((id) => savedPlaceIds.includes(id))
             : savedPlaceIds
         ).slice(0, MAX_COMPARE_BUILDINGS);
 
         if (activeIds.length === 0) {
           setRankings([]);
+          setSelectedPlaceId(null);
           setBuildings([], false);
           setDestinationsOnMap([], false);
           setRoutes([]);
@@ -143,6 +151,7 @@ function CompareWorkspace({ idsParam }: { idsParam: string }) {
     };
   }, [
     currentUser,
+    hasIdsParam,
     urlIds,
     setBuildings,
     setDestinationsOnMap,
@@ -152,8 +161,8 @@ function CompareWorkspace({ idsParam }: { idsParam: string }) {
   ]);
 
   const activeIds = (
-    urlIds.length > 0
-      ? urlIds
+    hasIdsParam
+      ? urlIds.filter((id) => saved.some((s) => s.building.placeId === id))
       : saved.map((s) => s.building.placeId)
   ).slice(0, MAX_COMPARE_BUILDINGS);
 
@@ -288,6 +297,10 @@ function CompareWorkspace({ idsParam }: { idsParam: string }) {
               Search Apartments
             </Link>
           </div>
+        ) : activeIds.length === 0 ? (
+          <p className="p-4 text-center text-xs text-muted-foreground">
+            Check at least one saved building above to compare.
+          </p>
         ) : destinations.length === 0 ? (
           <div className="rounded-lg border border-dashed p-6 text-center space-y-2">
             <FiMapPin className="mx-auto h-5 w-5 text-muted-foreground" />
@@ -392,13 +405,20 @@ function CompareWorkspace({ idsParam }: { idsParam: string }) {
 
 function CompareParamsBridge() {
   const searchParams = useSearchParams();
-  const idsParam = searchParams.get("ids") || "";
-  return <CompareWorkspace key={idsParam} idsParam={idsParam} />;
+  const hasIdsParam = searchParams.has("ids");
+  const idsParam = searchParams.get("ids") ?? "";
+  return (
+    <CompareWorkspace
+      key={`${hasIdsParam ? "1" : "0"}:${idsParam}`}
+      idsParam={idsParam}
+      hasIdsParam={hasIdsParam}
+    />
+  );
 }
 
 export default function ComparePage() {
   return (
-    <ProtectedRoute allowedRoles={["RENTER"]}>
+    <ProtectedRoute allowedRoles={RENTER_ROLES}>
       <Suspense
         fallback={
           <aside className="flex w-full flex-col bg-background p-4 text-sm text-muted-foreground lg:w-[33%] lg:min-w-[360px] lg:border-r">

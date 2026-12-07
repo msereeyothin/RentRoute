@@ -142,6 +142,12 @@
     @apply font-sans;
     }
 }
+
+@media (min-width: 1024px) {
+  .rentroute-map-shell .leaflet-bottom.leaflet-right {
+    right: var(--map-attrib-right, 0px);
+  }
+}
 /* RentRoute wordmark: four stacked copies of the text (blue outline, ink rim, fill, shine). */
 @layer components {
   .rr-logo {

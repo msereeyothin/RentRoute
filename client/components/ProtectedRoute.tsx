@@ -17,18 +17,24 @@ export default function ProtectedRoute({
   const router = useRouter();
   const pathname = usePathname();
   const { currentUser, isHydrated } = useAuthStore();
+  const allowedRolesKey = allowedRoles?.join(",") ?? "";
 
   useEffect(() => {
     // Wait for session hydration so logged-in users aren't bounced to /login on reload.
     if (!isHydrated) return;
     if (!currentUser) {
-      router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+      const search = typeof window !== "undefined" ? window.location.search : "";
+      const fullPath = search ? `${pathname}${search}` : pathname;
+      router.replace(`/login?next=${encodeURIComponent(fullPath)}`);
       return;
     }
-    if (allowedRoles && !allowedRoles.includes(currentUser.role)) {
-      router.replace("/");
+    if (allowedRolesKey) {
+      const roles = allowedRolesKey.split(",");
+      if (!roles.includes(currentUser.role)) {
+        router.replace("/");
+      }
     }
-  }, [isHydrated, currentUser, allowedRoles, pathname, router]);
+  }, [isHydrated, currentUser, allowedRolesKey, pathname, router]);
 
   if (!isHydrated) {
     return (
@@ -39,7 +45,9 @@ export default function ProtectedRoute({
   }
 
   if (!currentUser) return null;
-  if (allowedRoles && !allowedRoles.includes(currentUser.role)) return null;
+  if (allowedRolesKey && !allowedRolesKey.split(",").includes(currentUser.role)) {
+    return null;
+  }
 
   return <>{children}</>;
 }

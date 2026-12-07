@@ -211,64 +211,69 @@ function SearchSidebarContent({ criteriaParam }: { criteriaParam: string }) {
       <div className="border-b p-4">
         <form onSubmit={handleSubmit} className="space-y-2">
           <h1 className="text-base font-bold">Find Apartments</h1>
-          <div className="flex gap-2">
-            <div className="relative flex-1">
-              <FiSearch className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                id="building-search"
-                type="text"
-                autoComplete="off"
-                placeholder="e.g. Fenway, Boston or 360 Huntington Ave"
-                value={query}
-                onFocus={() => setShowSuggestions(true)}
-                onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setQuery(val);
-                  setShowSuggestions(true);
-                  if (val.trim().length < 3) setSuggestions([]);
-                }}
-                className="pl-8 pr-8"
-              />
-              {query && (
-                <button
-                  type="button"
-                  aria-label="Clear search"
-                  onClick={() => {
-                    setQuery("");
-                    setSuggestions([]);
-                    setShowSuggestions(false);
-                    router.push("/search");
+          <div className="space-y-1">
+            <Label htmlFor="building-search" className="text-xs text-muted-foreground">
+              Neighborhood or address
+            </Label>
+            <div className="flex gap-2">
+              <div className="relative flex-1">
+                <FiSearch className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  id="building-search"
+                  type="text"
+                  autoComplete="off"
+                  placeholder="e.g. Fenway, Boston"
+                  value={query}
+                  onFocus={() => setShowSuggestions(true)}
+                  onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setQuery(val);
+                    setShowSuggestions(true);
+                    if (val.trim().length < 3) setSuggestions([]);
                   }}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                >
-                  <FiX className="h-3.5 w-3.5" />
-                </button>
-              )}
-              {showSuggestions && suggestions.length > 0 && (
-                <div className="absolute left-0 right-0 top-full z-40 mt-1 max-h-56 overflow-y-auto rounded-md border bg-background shadow-lg">
-                  {suggestions.map((s) => (
-                    <button
-                      key={s.placeId}
-                      type="button"
-                      onMouseDown={(e) => e.preventDefault()}
-                      onClick={() => handleQuickSearch(s.address)}
-                      className="block w-full border-b px-3 py-2 text-left text-xs last:border-b-0 hover:bg-muted"
-                    >
-                      <div className="font-medium text-foreground">
-                        {s.name}
-                      </div>
-                      <div className="truncate text-muted-foreground">
-                        {s.address}
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              )}
+                  className="h-10 pl-8 pr-8 lg:h-9"
+                />
+                {query && (
+                  <button
+                    type="button"
+                    aria-label="Clear search"
+                    onClick={() => {
+                      setQuery("");
+                      setSuggestions([]);
+                      setShowSuggestions(false);
+                      router.push("/search");
+                    }}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  >
+                    <FiX className="h-3.5 w-3.5" />
+                  </button>
+                )}
+                {showSuggestions && suggestions.length > 0 && (
+                  <div className="absolute left-0 right-0 top-full z-40 mt-1 max-h-56 overflow-y-auto rounded-md border bg-background shadow-lg">
+                    {suggestions.map((s) => (
+                      <button
+                        key={s.placeId}
+                        type="button"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => handleQuickSearch(s.address)}
+                        className="block w-full border-b px-3 py-2 text-left text-xs last:border-b-0 hover:bg-muted"
+                      >
+                        <div className="font-medium text-foreground">
+                          {s.name}
+                        </div>
+                        <div className="truncate text-muted-foreground">
+                          {s.address}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <Button type="submit" disabled={loading} className="h-10 lg:h-9">
+                {loading ? "..." : "Search"}
+              </Button>
             </div>
-            <Button type="submit" disabled={loading}>
-              {loading ? "..." : "Search"}
-            </Button>
           </div>
         </form>
 

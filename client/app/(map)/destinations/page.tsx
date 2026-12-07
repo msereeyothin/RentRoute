@@ -20,13 +20,19 @@ import {
   updateDestination,
 } from "@/services/destinationService";
 import { getApiErrorMessage } from "@/services/api";
-import type { BuildingSummary, DestinationItem, TravelMode } from "@/types";
+import type {
+  BuildingSummary,
+  DestinationItem,
+  TravelMode,
+  UserRole,
+} from "@/types";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 
 const MAX_RENTER_DESTINATIONS = 5;
+const RENTER_ROLES: UserRole[] = ["RENTER"];
 
 const MODES: { value: TravelMode; label: string }[] = [
   { value: "transit", label: "Transit" },
@@ -347,6 +353,7 @@ function DestinationsWorkspace() {
                 type="number"
                 min={1}
                 max={21}
+                placeholder="5"
                 value={tripsPerWeek}
                 onChange={(e) => setTripsPerWeek(Number(e.target.value) || 1)}
                 className="text-right tabular-nums"
@@ -490,7 +497,7 @@ function DestinationsWorkspace() {
 
 export default function DestinationsPage() {
   return (
-    <ProtectedRoute allowedRoles={["RENTER"]}>
+    <ProtectedRoute allowedRoles={RENTER_ROLES}>
       <DestinationsWorkspace />
     </ProtectedRoute>
   );

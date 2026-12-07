@@ -27,7 +27,7 @@ import {
 } from "@/services/listingService";
 import { getApiErrorMessage } from "@/services/api";
 import { formatDate } from "@/lib/format";
-import type { ManagedBuildingItem, UnitListingItem } from "@/types";
+import type { ManagedBuildingItem, UnitListingItem, UserRole } from "@/types";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -40,6 +40,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+
+const LANDLORD_ROLES: UserRole[] = ["LANDLORD"];
 
 function ManageWorkspace({ selectedPlaceId }: { selectedPlaceId: string }) {
   const router = useRouter();
@@ -385,7 +387,7 @@ function ManageWorkspace({ selectedPlaceId }: { selectedPlaceId: string }) {
                         <Input
                           id="manage-transit"
                           type="text"
-                          placeholder="e.g. 2 min walk to Symphony Green Line"
+                          placeholder="e.g. 2 min walk to Green Line"
                           value={transitNotesInput}
                           onChange={(e) => setTransitNotesInput(e.target.value)}
                         />
@@ -435,6 +437,7 @@ function ManageWorkspace({ selectedPlaceId }: { selectedPlaceId: string }) {
                         type="number"
                         min={0}
                         max={10}
+                        placeholder="1"
                         value={bedrooms}
                         onChange={(e) => setBedrooms(e.target.value)}
                         className="text-right tabular-nums"
@@ -450,6 +453,7 @@ function ManageWorkspace({ selectedPlaceId }: { selectedPlaceId: string }) {
                         min={0.5}
                         max={10}
                         step={0.5}
+                        placeholder="1"
                         value={bathrooms}
                         onChange={(e) => setBathrooms(e.target.value)}
                         className="text-right tabular-nums"
@@ -577,7 +581,7 @@ function ManageParamsBridge() {
 
 export default function ManageBuildingsPage() {
   return (
-    <ProtectedRoute allowedRoles={["LANDLORD"]}>
+    <ProtectedRoute allowedRoles={LANDLORD_ROLES}>
       <Suspense
         fallback={
           <div className="p-8 text-sm text-muted-foreground">

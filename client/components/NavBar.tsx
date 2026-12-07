@@ -128,6 +128,7 @@ export default function NavBar() {
           size="icon"
           className="md:hidden"
           aria-label="Toggle navigation menu"
+          aria-expanded={mobileOpen}
           onClick={() => setMobileOpen((prev) => !prev)}
         >
           {mobileOpen ? <FiX className="h-5 w-5" /> : <FiMenu className="h-5 w-5" />}

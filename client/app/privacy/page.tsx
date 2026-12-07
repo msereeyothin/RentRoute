@@ -18,7 +18,7 @@ export default function PrivacyPolicyPage() {
           <h1 className="text-2xl font-bold tracking-tight">Privacy Policy</h1>
         </div>
         <p className="text-sm text-muted-foreground">
-          Last updated: December 6, 2026
+          Last updated: Dec 6, 2026
         </p>
       </div>
 
@@ -48,7 +48,7 @@ export default function PrivacyPolicyPage() {
           Your personal email address, private phone number, saved destinations,
           and tour request details are never exposed to other visitors on public
           profile pages. For landlords, your business contact information and
-          available apartments and listings visible on your public profile page.
+          available apartments and listings are visible on your public profile page.
           You can view and edit your private fields at any time from your own{" "}
           <Link href="/profile" className="text-link hover:underline">
             Profile
@@ -65,7 +65,7 @@ export default function PrivacyPolicyPage() {
           Address searches and place details are proxied through{" "}
           <strong>Geoapify</strong>, travel-time calculations through{" "}
           <strong>TravelTime</strong>, and map tiles through{" "}
-          <strong>OpenStreetMap</strong>. Your your personal account details are
+          <strong>OpenStreetMap</strong>. Your personal account details are
           never sent to these services.
         </p>
       </section>

@@ -57,14 +57,15 @@ function LoginForm() {
         <CardHeader>
           <CardTitle className="text-xl">Log in to RentRoute</CardTitle>
           <CardDescription>
-            Sign in with your username and password. No email required.
+            Sign in with your username (or email) and password. No email required.
           </CardDescription>
         </CardHeader>
 
         <CardContent>
           {searchParams.get("next") && (
-            <div className="mb-4 rounded-md border bg-muted/60 px-3 py-2 text-xs text-muted-foreground">
-              Sign in to continue to <span className="tabular-nums">{safeNext}</span>.
+            <div className="mb-4 overflow-hidden rounded-md border bg-muted/60 px-3 py-2 text-xs text-muted-foreground">
+              Sign in to continue to{" "}
+              <span className="break-all tabular-nums">{safeNext}</span>.
             </div>
           )}
 

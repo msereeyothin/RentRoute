@@ -164,10 +164,16 @@ export default function MapView() {
   const selectedPlaceId = useMapStore((s) => s.selectedPlaceId);
   const hoveredPlaceId = useMapStore((s) => s.hoveredPlaceId);
   const setHoveredPlaceId = useMapStore((s) => s.setHoveredPlaceId);
+  const paddingRight = useMapStore((s) => s.padding.right);
+  const attribOffset = paddingRight > 40 ? paddingRight - 16 : 0;
 
   const routeColors = MODE_COLORS;
 
   return (
+    <div
+      className="rentroute-map-shell h-full w-full"
+      style={{ "--map-attrib-right": `${attribOffset}px` } as React.CSSProperties}
+    >
     <MapContainer
       center={BOSTON_CENTER}
       zoom={13}
@@ -238,5 +244,6 @@ export default function MapView() {
         </Marker>
       ))}
     </MapContainer>
+    </div>
   );
 }

@@ -13,7 +13,7 @@ export default function MapWorkspaceLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="relative flex flex-1 flex-col lg:h-[calc(100dvh-5.75rem)] lg:flex-none lg:overflow-hidden">
+    <main className="relative flex flex-1 flex-col lg:h-[calc(100dvh-5.875rem)] lg:flex-none lg:overflow-hidden">
       {/* Persistent Map: top band on mobile, full-bleed central canvas on desktop */}
       <div className="h-[38vh] min-h-[240px] w-full shrink-0 border-b lg:absolute lg:inset-0 lg:h-full lg:border-b-0">
         <DynamicMapView />
@@ -23,6 +23,6 @@ export default function MapWorkspaceLayout({
       <div className="relative z-10 flex min-h-0 flex-1 flex-col lg:pointer-events-none lg:h-full lg:flex-row lg:items-stretch lg:justify-between">
         {children}
       </div>
-    </div>
+    </main>
   );
 }

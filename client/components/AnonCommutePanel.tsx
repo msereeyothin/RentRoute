@@ -514,6 +514,7 @@ export default function AnonCommutePanel({
                 type="number"
                 min={1}
                 max={21}
+                placeholder="5"
                 value={tripsPerWeek}
                 onChange={(e) => setTripsPerWeek(Number(e.target.value) || 1)}
                 className="text-right tabular-nums"

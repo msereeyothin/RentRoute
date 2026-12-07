@@ -10,6 +10,7 @@ import {
   FiHome,
   FiCalendar,
   FiExternalLink,
+  FiMapPin,
 } from "react-icons/fi";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -18,12 +19,14 @@ import {
   getLandlordBuildings,
   getSavedBuildings,
 } from "@/services/buildingService";
+import { getDestinations } from "@/services/destinationService";
 import { getLandlordUnits } from "@/services/listingService";
 import { cancelInquiry, getInquiries } from "@/services/inquiryService";
 import { getApiErrorMessage } from "@/services/api";
 import { formatCurrency, formatDate, toDateInputValue } from "@/lib/format";
 import type {
   AppUser,
+  DestinationItem,
   LandlordUnitWithBuilding,
   ManagedBuildingItem,
   SavedBuildingEntry,
@@ -76,6 +79,7 @@ function OwnProfileContent({ user }: { user: AppUser }) {
   const [savedBuildings, setSavedBuildings] = useState<SavedBuildingEntry[]>(
     []
   );
+  const [destinations, setDestinations] = useState<DestinationItem[]>([]);
   const [tourRequests, setTourRequests] = useState<TourRequestItem[]>([]);
   const [managedBuildings, setManagedBuildings] = useState<
     ManagedBuildingItem[]
@@ -88,10 +92,15 @@ function OwnProfileContent({ user }: { user: AppUser }) {
     let active = true;
 
     if (user.role === "RENTER") {
-      Promise.all([getSavedBuildings(user._id), getInquiries(user._id)])
-        .then(([saved, inquiries]) => {
+      Promise.all([
+        getSavedBuildings(user._id),
+        getDestinations(user._id),
+        getInquiries(user._id),
+      ])
+        .then(([saved, dests, inquiries]) => {
           if (!active) return;
           setSavedBuildings(saved);
+          setDestinations(dests);
           setTourRequests(inquiries);
         })
         .catch(() => {});
@@ -406,6 +415,58 @@ function OwnProfileContent({ user }: { user: AppUser }) {
                         </Link>
                       ))}
                     </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* My Destinations */}
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between gap-2">
+                  <CardTitle className="flex items-center gap-2 text-base">
+                    <FiMapPin className="h-4 w-4 text-muted-foreground" />
+                    My Destinations ({destinations.length})
+                  </CardTitle>
+                  <Link
+                    href="/destinations"
+                    className="text-xs font-medium text-primary hover:underline"
+                  >
+                    Manage →
+                  </Link>
+                </CardHeader>
+                <CardContent className="space-y-2">
+                  {destinations.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">
+                      No destinations added yet.{" "}
+                      <Link
+                        href="/destinations"
+                        className="font-medium text-primary hover:underline"
+                      >
+                        Add destinations →
+                      </Link>
+                    </p>
+                  ) : (
+                    destinations.map((dest) => (
+                      <Link
+                        key={dest._id}
+                        href="/destinations"
+                        className="flex items-center justify-between gap-2 rounded-lg border p-3 text-sm transition-colors hover:border-primary"
+                      >
+                        <div className="min-w-0">
+                          <div className="truncate font-semibold">
+                            {dest.name}
+                          </div>
+                          <div className="truncate text-xs text-muted-foreground">
+                            {dest.address}
+                          </div>
+                        </div>
+                        <Badge
+                          variant="secondary"
+                          className="shrink-0 capitalize tabular-nums text-xs"
+                        >
+                          {dest.tripsPerWeek}×/wk · {dest.mode}
+                        </Badge>
+                      </Link>
+                    ))
                   )}
                 </CardContent>
               </Card>

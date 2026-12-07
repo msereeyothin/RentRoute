@@ -16,13 +16,15 @@ import { useAuthStore } from "@/store/useAuthStore";
 import { getInquiries, respondToInquiry } from "@/services/inquiryService";
 import { getApiErrorMessage } from "@/services/api";
 import { formatDate } from "@/lib/format";
-import type { InquiryStatus, TourRequestItem } from "@/types";
+import type { InquiryStatus, TourRequestItem, UserRole } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+
+const LANDLORD_ROLES: UserRole[] = ["LANDLORD"];
 
 const FILTERS: { value: string; label: string }[] = [
   { value: "", label: "All" },
@@ -284,7 +286,7 @@ function InquiriesParamsBridge() {
 
 export default function InquiriesPage() {
   return (
-    <ProtectedRoute allowedRoles={["LANDLORD"]}>
+    <ProtectedRoute allowedRoles={LANDLORD_ROLES}>
       <Suspense
         fallback={
           <div className="p-8 text-sm text-muted-foreground">

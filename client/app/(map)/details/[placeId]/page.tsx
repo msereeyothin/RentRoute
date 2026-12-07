@@ -51,8 +51,10 @@ export default function BuildingDetailsPage() {
   const setPadding = useMapStore((s) => s.setPadding);
 
   const [details, setDetails] = useState<BuildingDetailsResponse | null>(null);
-  const [commute, setCommute] = useState<BuildingCommuteRanking | null>(null);
-  const [commuteLoading, setCommuteLoading] = useState(false);
+  const [commuteState, setCommuteState] = useState<{
+    key: string;
+    ranking: BuildingCommuteRanking | null;
+  }>({ key: "", ranking: null });
   const [tourModalOpen, setTourModalOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -134,6 +136,13 @@ export default function BuildingDetailsPage() {
     };
   }, [placeId, syncBuildingToMap]);
 
+  const commuteKey =
+    currentUser?.role === "RENTER" && placeId
+      ? `${currentUser._id}:${placeId}`
+      : "";
+  const commute = commuteState.key === commuteKey ? commuteState.ranking : null;
+  const commuteLoading = Boolean(commuteKey) && commuteState.key !== commuteKey;
+
   // Fetch live TravelTime weekly commutes for logged-in Renters and overlay routes on the map
   useEffect(() => {
     if (!placeId) return;
@@ -143,12 +152,13 @@ export default function BuildingDetailsPage() {
       setRoutes([]);
       return;
     }
+    const requestKey = `${currentUser._id}:${placeId}`;
     let active = true;
     getCommutes(currentUser._id, [placeId])
       .then((res) => {
         if (!active) return;
         const ranking = res.rankings[0] ?? null;
-        setCommute(ranking);
+        setCommuteState({ key: requestKey, ranking });
         setDestinationsOnMap(
           res.destinations.map((d) => ({
             id: d._id,
@@ -176,10 +186,7 @@ export default function BuildingDetailsPage() {
         }
       })
       .catch(() => {
-        if (active) setCommute(null);
-      })
-      .finally(() => {
-        if (active) setCommuteLoading(false);
+        if (active) setCommuteState({ key: requestKey, ranking: null });
       });
 
     return () => {
@@ -314,6 +321,48 @@ export default function BuildingDetailsPage() {
 
   return (
     <>
+      {/* Shared Mobile Building Header (always visible below lg regardless of active tab) */}
+      <div className="space-y-2.5 border-b bg-background p-4 lg:hidden">
+        <Link
+          href="/search"
+          className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
+        >
+          <FiArrowLeft className="h-3.5 w-3.5" />
+          Back to Apartments
+        </Link>
+
+        <div>
+          <h1 className="text-lg font-bold leading-snug text-foreground">
+            {details.name}
+          </h1>
+          <p className="mt-1 flex items-start gap-1.5 text-xs text-muted-foreground">
+            <FiMapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            <span>{details.address}</span>
+          </p>
+        </div>
+
+        {(!currentUser || currentUser.role === "RENTER") && (
+          <Button
+            type="button"
+            variant={details.isSaved ? "outline" : "default"}
+            className="w-full"
+            disabled={actionBusy}
+            onClick={handleToggleSave}
+          >
+            <FiBookmark
+              className={cn("h-4 w-4", details.isSaved && "fill-current")}
+            />
+            {details.isSaved ? "Saved (Click to Unsave)" : "Save Building"}
+          </Button>
+        )}
+
+        {actionMessage && (
+          <p className="rounded-md border bg-muted/50 px-2.5 py-1.5 text-xs text-foreground">
+            {actionMessage}
+          </p>
+        )}
+      </div>
+
       {/* Mobile Tab Switcher (only shown below lg) */}
       <div className="flex border-b bg-background px-4 py-2 lg:hidden">
         <div className="grid w-full grid-cols-2 gap-1 rounded-lg bg-muted p-1 text-xs font-medium">
@@ -344,14 +393,14 @@ export default function BuildingDetailsPage() {
         </div>
       </div>
 
-      {/* LEFT SIDEBAR: Building Header + Weekly Commute Panel */}
+      {/* LEFT SIDEBAR: Building Header (desktop) + Weekly Commute Panel */}
       <aside
         className={cn(
           "flex w-full flex-col bg-background/95 backdrop-blur lg:pointer-events-auto lg:h-full lg:w-[310px] lg:shrink-0 lg:border-r lg:shadow-lg",
           mobileTab === "commute" ? "flex" : "hidden lg:flex"
         )}
       >
-        <div className="border-b p-4 space-y-2.5">
+        <div className="hidden border-b p-4 space-y-2.5 lg:block">
           <Link
             href="/search"
             className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"

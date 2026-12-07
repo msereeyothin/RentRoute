@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { FiHome, FiAlertCircle, FiArrowLeft } from "react-icons/fi";
+import { FiHome, FiAlertCircle, FiArrowLeft, FiLock } from "react-icons/fi";
 import { useAuthStore } from "@/store/useAuthStore";
 import { getPublicProfile } from "@/services/userService";
 import { getLandlordBuildings } from "@/services/buildingService";
@@ -101,6 +101,14 @@ export default function PublicProfilePage() {
 
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-8 sm:px-6">
+      <Link
+        href="/"
+        className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
+      >
+        <FiArrowLeft className="h-4 w-4" />
+        Back to Home
+      </Link>
+
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4 border-b pb-5">
         <div className="space-y-1">
@@ -132,6 +140,39 @@ export default function PublicProfilePage() {
         )}
       </div>
 
+      {profile.role === "RENTER" ? (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <FiLock className="h-4 w-4 text-muted-foreground" />
+              Private Renter Activity
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3 text-sm text-muted-foreground">
+            <p>
+              To protect renter privacy, {profile.displayName}&apos;s email, phone
+              number, saved apartments, commute destinations, and tour requests
+              are hidden on public profiles.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Link
+                href="/search"
+                className={buttonVariants({ variant: "outline", size: "sm" })}
+              >
+                Browse Apartments
+              </Link>
+              {isOwnProfile && (
+                <Link
+                  href="/profile"
+                  className={buttonVariants({ variant: "default", size: "sm" })}
+                >
+                  View My Private Profile
+                </Link>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      ) : (
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Left Column: Public Role Attributes */}
         {profile.role === "LANDLORD" && (
@@ -247,6 +288,7 @@ export default function PublicProfilePage() {
           )}
         </div>
       </div>
+      )}
     </main>
   );
 }
