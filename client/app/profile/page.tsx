@@ -186,13 +186,15 @@ function OwnProfileContent({ user }: { user: AppUser }) {
           </p>
         </div>
 
-        <Link
-          href={`/profile/${user._id}`}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
-        >
-          <FiExternalLink className="h-4 w-4" />
-          View Public Profile
-        </Link>
+        {user.role === "LANDLORD" && (
+          <Link
+            href={`/profile/${user._id}`}
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+          >
+            <FiExternalLink className="h-4 w-4" />
+            View Public Profile
+          </Link>
+        )}
       </div>
 
       {error && (
@@ -218,7 +220,8 @@ function OwnProfileContent({ user }: { user: AppUser }) {
           <CardHeader>
             <CardTitle className="text-base">Personal Information</CardTitle>
             <CardDescription>
-              Edit your public profile and private contact details. Username cannot be changed.
+              Edit your public profile and private contact details. Username
+              cannot be changed.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -456,7 +459,8 @@ function OwnProfileContent({ user }: { user: AppUser }) {
                           </div>
                           <div className="text-xs text-muted-foreground">
                             Preferred: {formatDate(tr.preferredDate)}
-                            {tr.responseNote && ` · Landlord: "${tr.responseNote}"`}
+                            {tr.responseNote &&
+                              ` · Landlord: "${tr.responseNote}"`}
                           </div>
                         </div>
                         {tr.status === "PENDING" && (

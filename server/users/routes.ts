@@ -186,6 +186,10 @@ export default function UserRoutes(app: Express) {
         res.status(404).json({ message: "User not found." });
         return;
       }
+      if (user.role === "RENTER") {
+        res.status(403).json({ message: "Renter profiles are private." });
+        return;
+      }
       res.json(user);
     } catch (err) {
       console.error("Get public profile error:", err);
