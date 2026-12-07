@@ -52,7 +52,7 @@ export default function PrivacyBanner() {
     <div
       role="region"
       aria-label="Privacy policy notice"
-      className="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-2xl rounded-xl border bg-background/95 p-3.5 shadow-lg backdrop-blur"
+      className="fixed bottom-4 left-4 right-4 z-[1050] mx-auto max-w-2xl rounded-xl border bg-background/95 p-3.5 shadow-lg backdrop-blur"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-2.5 text-xs text-muted-foreground">

@@ -1,19 +1,30 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   FiSearch,
   FiMapPin,
   FiHome,
+  FiBookmark,
   FiAlertCircle,
   FiX,
 } from "react-icons/fi";
-import { autocompleteAddress, searchBuildings } from "@/services/buildingService";
+import {
+  autocompleteAddress,
+  getSavedBuildings,
+  searchBuildings,
+} from "@/services/buildingService";
 import { getApiErrorMessage } from "@/services/api";
-import { useMapStore } from "@/store/useMapStore";
-import type { BuildingSummary, SearchBuildingResult } from "@/types";
+import { useAuthStore } from "@/store/useAuthStore";
+import { useMapStore, type MapBuildingPin } from "@/store/useMapStore";
+import { formatDate } from "@/lib/format";
+import type {
+  BuildingSummary,
+  SavedBuildingEntry,
+  SearchBuildingResult,
+} from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -30,11 +41,15 @@ const QUICK_SEARCHES = [
 function SearchSidebarContent({ criteriaParam }: { criteriaParam: string }) {
   const router = useRouter();
   const trimmedCriteria = criteriaParam.trim();
+  const currentUser = useAuthStore((s) => s.currentUser);
+  const isRenter = currentUser?.role === "RENTER";
 
+  const [activeTab, setActiveTab] = useState<"search" | "saved">("search");
   const [query, setQuery] = useState(criteriaParam);
   const [suggestions, setSuggestions] = useState<BuildingSummary[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [results, setResults] = useState<SearchBuildingResult[]>([]);
+  const [savedEntries, setSavedEntries] = useState<SavedBuildingEntry[]>([]);
   const [loading, setLoading] = useState(Boolean(trimmedCriteria));
   const [error, setError] = useState<string | null>(null);
 
@@ -45,12 +60,28 @@ function SearchSidebarContent({ criteriaParam }: { criteriaParam: string }) {
   const setHoveredPlaceId = useMapStore((s) => s.setHoveredPlaceId);
   const setPadding = useMapStore((s) => s.setPadding);
 
-  // Configure 30/70 desktop map padding & clear route overlays on Search
+  // Configure 30/70 desktop map padding & clear route overlays on Apartments page
   useEffect(() => {
     setPadding({ left: 420, right: 32 });
     setSelectedPlaceId(null);
     setRoutes([]);
   }, [setPadding, setSelectedPlaceId, setRoutes]);
+
+  // Load the logged-in Renter's saved apartments for the Saved tab & map pins
+  useEffect(() => {
+    if (!currentUser || currentUser.role !== "RENTER") return;
+    let active = true;
+    getSavedBuildings(currentUser._id)
+      .then((list) => {
+        if (active) setSavedEntries(list);
+      })
+      .catch(() => {
+        if (active) setSavedEntries([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [currentUser]);
 
   // Debounced Geoapify autocomplete while typing in the Apartments search box
   useEffect(() => {
@@ -75,34 +106,16 @@ function SearchSidebarContent({ criteriaParam }: { criteriaParam: string }) {
     };
   }, [query, showSuggestions, trimmedCriteria]);
 
-  // Fetch Geoapify results whenever URL ?criteria= changes
+  // Fetch Geoapify search results whenever URL ?criteria= changes
   useEffect(() => {
+    if (!trimmedCriteria) return;
     let active = true;
-
-    if (!trimmedCriteria) {
-      setBuildings([], false);
-      return;
-    }
 
     searchBuildings(trimmedCriteria)
       .then((data) => {
         if (!active) return;
         setError(null);
         setResults(data.results);
-        setBuildings(
-          data.results.map((r) => ({
-            placeId: r.placeId,
-            name: r.name,
-            address: r.address,
-            lat: r.lat,
-            lon: r.lon,
-            isSaved: r.isSaved,
-            isClaimed: r.isClaimed,
-            isManagedByMe: r.isManagedByMe,
-            availableUnitCount: r.availableUnitCount,
-          })),
-          true
-        );
       })
       .catch((err) => {
         if (!active) return;
@@ -121,12 +134,59 @@ function SearchSidebarContent({ criteriaParam }: { criteriaParam: string }) {
     return () => {
       active = false;
     };
-  }, [trimmedCriteria, setBuildings]);
+  }, [trimmedCriteria]);
+
+  // Combine search result pins + saved apartment pins so saved buildings stay visible on the map
+  const mapPins = useMemo<MapBuildingPin[]>(() => {
+    const byId = new Map<string, MapBuildingPin>();
+
+    if (activeTab === "search" && trimmedCriteria) {
+      for (const r of results) {
+        byId.set(r.placeId, {
+          placeId: r.placeId,
+          name: r.name,
+          address: r.address,
+          lat: r.lat,
+          lon: r.lon,
+          isSaved: r.isSaved,
+          isClaimed: r.isClaimed,
+          isManagedByMe: r.isManagedByMe,
+          availableUnitCount: r.availableUnitCount,
+        });
+      }
+    }
+
+    if (isRenter) {
+      for (const { building } of savedEntries) {
+        const existing = byId.get(building.placeId);
+        if (existing) {
+          existing.isSaved = true;
+        } else {
+          byId.set(building.placeId, {
+            placeId: building.placeId,
+            name: building.name,
+            address: building.address,
+            lat: building.lat,
+            lon: building.lon,
+            isSaved: true,
+            isClaimed: Boolean(building.landlord),
+          });
+        }
+      }
+    }
+
+    return Array.from(byId.values());
+  }, [activeTab, trimmedCriteria, results, isRenter, savedEntries]);
+
+  useEffect(() => {
+    setBuildings(mapPins, mapPins.length > 0);
+  }, [mapPins, setBuildings]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setShowSuggestions(false);
     setSuggestions([]);
+    setActiveTab("search");
     const trimmed = query.trim();
     if (!trimmed) {
       router.push("/search");
@@ -138,16 +198,22 @@ function SearchSidebarContent({ criteriaParam }: { criteriaParam: string }) {
   const handleQuickSearch = (term: string) => {
     setShowSuggestions(false);
     setSuggestions([]);
+    setActiveTab("search");
     setQuery(term);
     router.push(`/search?criteria=${encodeURIComponent(term)}`);
   };
+
+  const effectiveTab = isRenter ? activeTab : "search";
 
   return (
     <aside className="flex w-full flex-1 flex-col bg-background/95 backdrop-blur lg:pointer-events-auto lg:h-full lg:w-[30%] lg:min-w-[340px] lg:max-w-[440px] lg:flex-none lg:border-r lg:shadow-lg">
       {/* Search Form Header */}
       <div className="border-b p-4">
         <form onSubmit={handleSubmit} className="space-y-2">
-          <Label htmlFor="building-search" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <Label
+            htmlFor="building-search"
+            className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+          >
             Find Apartments by Neighborhood or Address
           </Label>
           <div className="flex gap-2">
@@ -222,110 +288,260 @@ function SearchSidebarContent({ criteriaParam }: { criteriaParam: string }) {
             </button>
           ))}
         </div>
-      </div>
 
-      {/* Results List */}
-      <div className="flex-1 overflow-y-auto p-3">
-        {error && (
-          <div
-            role="alert"
-            className="mb-3 flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
-          >
-            <FiAlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>{error}</span>
+        {/* Renter Search / Saved Apartments Tab Switcher */}
+        {isRenter && (
+          <div className="mt-3 grid grid-cols-2 gap-1 rounded-lg bg-muted p-1 text-xs font-medium">
+            <button
+              type="button"
+              onClick={() => setActiveTab("search")}
+              className={cn(
+                "rounded-md py-1.5 transition-colors",
+                effectiveTab === "search"
+                  ? "bg-background text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              Search Results{trimmedCriteria ? ` (${results.length})` : ""}
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("saved")}
+              className={cn(
+                "inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 transition-colors",
+                effectiveTab === "saved"
+                  ? "bg-background text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <FiBookmark className="h-3.5 w-3.5" />
+              Saved ({savedEntries.length})
+            </button>
           </div>
         )}
+      </div>
 
-        {!criteriaParam ? (
-          <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-6 text-center">
-            <FiMapPin className="h-6 w-6 text-muted-foreground" />
-            <p className="mt-2 text-sm font-medium">Find apartment buildings</p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Search any neighborhood or address to plot Geoapify results on the map, check availability, and compare commutes.
-            </p>
-          </div>
-        ) : loading ? (
-          <div className="space-y-2.5">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <div
-                key={i}
-                className="h-24 animate-pulse rounded-lg border bg-muted/40"
-              />
-            ))}
-          </div>
-        ) : results.length === 0 ? (
-          <div className="rounded-lg border border-dashed p-6 text-center">
-            <p className="text-sm font-medium">No buildings found</p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Try a broader neighborhood name like &ldquo;Fenway, Boston&rdquo; or &ldquo;Back Bay, Boston&rdquo;.
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-2">
-            <div className="flex items-center justify-between px-1 text-xs text-muted-foreground">
-              <span>
-                {results.length} building{results.length === 1 ? "" : "s"} near{" "}
-                <span className="font-medium text-foreground">
-                  {criteriaParam}
-                </span>
-              </span>
-              <span>Click pin or card</span>
+      {/* Results or Saved List */}
+      <div className="flex-1 overflow-y-auto p-3">
+        {effectiveTab === "saved" ? (
+          savedEntries.length === 0 ? (
+            <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-6 text-center">
+              <FiBookmark className="h-6 w-6 text-muted-foreground" />
+              <p className="mt-2 text-sm font-medium">No saved apartments yet</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Search for a neighborhood and bookmark buildings from their details page to see them here and on the map.
+              </p>
             </div>
-
-            {results.map((b) => {
-              const isHovered = hoveredPlaceId === b.placeId;
-              return (
-                <Link
-                  key={b.placeId}
-                  href={`/details/${encodeURIComponent(b.placeId)}`}
-                  onMouseEnter={() => setHoveredPlaceId(b.placeId)}
-                  onMouseLeave={() => setHoveredPlaceId(null)}
-                  className={cn(
-                    "block rounded-lg border bg-card p-3 transition-all",
-                    isHovered
-                      ? "border-primary shadow-sm ring-1 ring-primary/30"
-                      : "hover:border-primary/60"
-                  )}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <h3 className="truncate text-sm font-semibold text-foreground">
-                        {b.name}
-                      </h3>
-                      <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
-                        {b.address}
-                      </p>
+          ) : (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between px-1 text-xs text-muted-foreground">
+                <span>
+                  {savedEntries.length} saved apartment
+                  {savedEntries.length === 1 ? "" : "s"}
+                </span>
+                <span>Shown as blue bookmark pins</span>
+              </div>
+              {savedEntries.map(({ building, savedAt }) => {
+                const isHovered = hoveredPlaceId === building.placeId;
+                return (
+                  <Link
+                    key={building.placeId}
+                    href={`/details/${encodeURIComponent(building.placeId)}`}
+                    onMouseEnter={() => setHoveredPlaceId(building.placeId)}
+                    onMouseLeave={() => setHoveredPlaceId(null)}
+                    className={cn(
+                      "block rounded-lg border bg-card p-3 transition-all",
+                      isHovered
+                        ? "border-primary shadow-sm ring-1 ring-primary/30"
+                        : "hover:border-primary/60"
+                    )}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <h3 className="truncate text-sm font-semibold text-foreground">
+                          {building.name}
+                        </h3>
+                        <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
+                          {building.address}
+                        </p>
+                      </div>
+                      <FiBookmark className="mt-0.5 h-4 w-4 shrink-0 fill-current text-primary" />
                     </div>
-                    <FiMapPin className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-                  </div>
-
-                  {/* Local DB Augmentations */}
-                  <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                    {b.isSaved && (
+                    <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
                       <Badge variant="default" className="text-[11px]">
                         Saved
                       </Badge>
-                    )}
-                    {b.isManagedByMe && (
-                      <Badge variant="secondary" className="text-[11px]">
-                        Managed by you
-                      </Badge>
-                    )}
-                    {b.isClaimed && !b.isManagedByMe && (
-                      <Badge variant="outline" className="text-[11px]">
-                        <FiHome className="mr-1 h-3 w-3" />
-                        Claimed
-                      </Badge>
-                    )}
-                    <span className="ml-auto text-xs text-muted-foreground tabular-nums">
-                      {b.availableUnitCount} available unit
-                      {b.availableUnitCount === 1 ? "" : "s"}
-                    </span>
+                      <span>Saved {formatDate(savedAt)}</span>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          )
+        ) : (
+          <>
+            {error && (
+              <div
+                role="alert"
+                className="mb-3 flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
+              >
+                <FiAlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            {!trimmedCriteria ? (
+              <div className="space-y-3">
+                <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-6 text-center">
+                  <FiMapPin className="h-6 w-6 text-muted-foreground" />
+                  <p className="mt-2 text-sm font-medium">
+                    Find apartment buildings
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Search any neighborhood or address to plot Geoapify results
+                    on the map, check availability, and compare commutes.
+                  </p>
+                </div>
+
+                {isRenter && savedEntries.length > 0 && (
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between px-1 text-xs text-muted-foreground">
+                      <span className="inline-flex items-center gap-1 font-medium text-foreground">
+                        <FiBookmark className="h-3.5 w-3.5" />
+                        Your Saved Apartments ({savedEntries.length})
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab("saved")}
+                        className="text-primary hover:underline"
+                      >
+                        View all →
+                      </button>
+                    </div>
+                    {savedEntries.slice(0, 3).map(({ building }) => {
+                      const isHovered = hoveredPlaceId === building.placeId;
+                      return (
+                        <Link
+                          key={building.placeId}
+                          href={`/details/${encodeURIComponent(building.placeId)}`}
+                          onMouseEnter={() =>
+                            setHoveredPlaceId(building.placeId)
+                          }
+                          onMouseLeave={() => setHoveredPlaceId(null)}
+                          className={cn(
+                            "block rounded-lg border bg-card p-3 transition-all",
+                            isHovered
+                              ? "border-primary shadow-sm ring-1 ring-primary/30"
+                              : "hover:border-primary/60"
+                          )}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <h3 className="truncate text-sm font-semibold text-foreground">
+                                {building.name}
+                              </h3>
+                              <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                                {building.address}
+                              </p>
+                            </div>
+                            <FiBookmark className="mt-0.5 h-3.5 w-3.5 shrink-0 fill-current text-primary" />
+                          </div>
+                        </Link>
+                      );
+                    })}
                   </div>
-                </Link>
-              );
-            })}
-          </div>
+                )}
+              </div>
+            ) : loading ? (
+              <div className="space-y-2.5">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="h-24 animate-pulse rounded-lg border bg-muted/40"
+                  />
+                ))}
+              </div>
+            ) : results.length === 0 ? (
+              <div className="rounded-lg border border-dashed p-6 text-center">
+                <p className="text-sm font-medium">No buildings found</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Try a broader neighborhood name like &ldquo;Fenway,
+                  Boston&rdquo; or &ldquo;Back Bay, Boston&rdquo;.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between px-1 text-xs text-muted-foreground">
+                  <span>
+                    {results.length} building{results.length === 1 ? "" : "s"}{" "}
+                    near{" "}
+                    <span className="font-medium text-foreground">
+                      {trimmedCriteria}
+                    </span>
+                  </span>
+                  <span>Click pin or card</span>
+                </div>
+
+                {results.map((b) => {
+                  const isHovered = hoveredPlaceId === b.placeId;
+                  return (
+                    <Link
+                      key={b.placeId}
+                      href={`/details/${encodeURIComponent(b.placeId)}`}
+                      onMouseEnter={() => setHoveredPlaceId(b.placeId)}
+                      onMouseLeave={() => setHoveredPlaceId(null)}
+                      className={cn(
+                        "block rounded-lg border bg-card p-3 transition-all",
+                        isHovered
+                          ? "border-primary shadow-sm ring-1 ring-primary/30"
+                          : "hover:border-primary/60"
+                      )}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <h3 className="truncate text-sm font-semibold text-foreground">
+                            {b.name}
+                          </h3>
+                          <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
+                            {b.address}
+                          </p>
+                        </div>
+                        {b.isSaved ? (
+                          <FiBookmark className="mt-0.5 h-4 w-4 shrink-0 fill-current text-primary" />
+                        ) : (
+                          <FiMapPin className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                        )}
+                      </div>
+
+                      {/* Local DB Augmentations */}
+                      <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                        {b.isSaved && (
+                          <Badge variant="default" className="text-[11px]">
+                            Saved
+                          </Badge>
+                        )}
+                        {b.isManagedByMe && (
+                          <Badge variant="secondary" className="text-[11px]">
+                            Managed by you
+                          </Badge>
+                        )}
+                        {b.isClaimed && !b.isManagedByMe && (
+                          <Badge variant="outline" className="text-[11px]">
+                            <FiHome className="mr-1 h-3 w-3" />
+                            Claimed
+                          </Badge>
+                        )}
+                        <span className="ml-auto text-xs text-muted-foreground tabular-nums">
+                          {b.availableUnitCount} available unit
+                          {b.availableUnitCount === 1 ? "" : "s"}
+                        </span>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+          </>
         )}
       </div>
     </aside>
@@ -335,7 +551,9 @@ function SearchSidebarContent({ criteriaParam }: { criteriaParam: string }) {
 function SearchParamsBridge() {
   const searchParams = useSearchParams();
   const criteriaParam = searchParams.get("criteria") || "";
-  return <SearchSidebarContent key={criteriaParam} criteriaParam={criteriaParam} />;
+  return (
+    <SearchSidebarContent key={criteriaParam} criteriaParam={criteriaParam} />
+  );
 }
 
 export default function SearchPage() {
@@ -343,7 +561,7 @@ export default function SearchPage() {
     <Suspense
       fallback={
         <aside className="flex w-full flex-col bg-background p-4 text-sm text-muted-foreground lg:w-[30%] lg:min-w-[340px] lg:border-r">
-          Loading search...
+          Loading apartments...
         </aside>
       }
     >

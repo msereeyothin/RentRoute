@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
   FiArrowLeft,
-  FiHeart,
+  FiBookmark,
   FiMapPin,
   FiHome,
   FiClock,
@@ -379,7 +379,7 @@ export default function BuildingDetailsPage() {
               disabled={actionBusy}
               onClick={handleToggleSave}
             >
-              <FiHeart
+              <FiBookmark
                 className={cn("h-4 w-4", details.isSaved && "fill-current")}
               />
               {details.isSaved ? "Saved (Click to Unsave)" : "Save Building"}

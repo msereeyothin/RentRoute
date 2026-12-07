@@ -6,7 +6,7 @@ import {
   FiCheck,
   FiAlertCircle,
   FiLock,
-  FiHeart,
+  FiBookmark,
   FiHome,
   FiCalendar,
   FiExternalLink,
@@ -370,7 +370,7 @@ function OwnProfileContent({ user }: { user: AppUser }) {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-base">
-                    <FiHeart className="h-4 w-4 text-muted-foreground" />
+                    <FiBookmark className="h-4 w-4 text-muted-foreground" />
                     Saved Buildings ({savedBuildings.length})
                   </CardTitle>
                 </CardHeader>

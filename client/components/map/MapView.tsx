@@ -41,6 +41,8 @@ function createBuildingIcon(
       ? "box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.25);"
       : "box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);";
 
+  const bookmarkSvg = `<svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2.5A1.5 1.5 0 0 1 4.5 1h7A1.5 1.5 0 0 1 13 2.5v12.2a.5.5 0 0 1-.78.41L8 12.1l-4.22 3.01A.5.5 0 0 1 3 14.7V2.5z"/></svg>`;
+
   return L.divIcon({
     className: "rentroute-building-pin",
     iconSize: [size, size],
@@ -59,7 +61,7 @@ function createBuildingIcon(
       font-weight:700;
       transition:transform 150ms ease;
       ${ring}
-    ">${isSelected ? "★" : pin.isSaved ? "♥" : ""}</div>`,
+    ">${isSelected ? "★" : pin.isSaved ? bookmarkSvg : ""}</div>`,
   });
 }
 

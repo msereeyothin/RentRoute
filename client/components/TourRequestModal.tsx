@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { FiX, FiAlertCircle, FiCalendar } from "react-icons/fi";
 import { createTourRequest } from "@/services/inquiryService";
 import { getApiErrorMessage } from "@/services/api";
@@ -36,7 +37,7 @@ export default function TourRequestModal({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (!open) return null;
+  if (!open || typeof document === "undefined") return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -64,12 +65,15 @@ export default function TourRequestModal({
     }
   };
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      className="pointer-events-auto fixed inset-0 z-[1100] flex items-center justify-center bg-black/50 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="tour-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
       <div className="w-full max-w-md rounded-xl border bg-background p-5 shadow-xl space-y-4">
         <div className="flex items-start justify-between gap-3 border-b pb-3">
@@ -165,6 +169,7 @@ export default function TourRequestModal({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

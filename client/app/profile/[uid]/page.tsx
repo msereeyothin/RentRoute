@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { FiHeart, FiHome, FiAlertCircle, FiArrowLeft } from "react-icons/fi";
+import { FiBookmark, FiHome, FiAlertCircle, FiArrowLeft } from "react-icons/fi";
 import { useAuthStore } from "@/store/useAuthStore";
 import { getPublicProfile } from "@/services/userService";
 import {
@@ -205,7 +205,7 @@ export default function PublicProfilePage() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-base">
-                  <FiHeart className="h-4 w-4 text-muted-foreground" />
+                  <FiBookmark className="h-4 w-4 text-muted-foreground" />
                   Saved Buildings ({savedBuildings.length})
                 </CardTitle>
               </CardHeader>
