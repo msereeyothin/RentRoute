@@ -6,7 +6,6 @@ import {
   FiSearch,
   FiCompass,
   FiMapPin,
-  FiUsers,
   FiHome,
   FiInbox,
   FiArrowRight,
@@ -27,6 +26,7 @@ import type {
   DestinationItem,
   HomeFeedResponse,
   LandlordUnitWithBuilding,
+  LandlordUser,
   ManagedBuildingItem,
   SavedBuildingEntry,
   TourRequestItem,
@@ -65,8 +65,9 @@ export default function HomePage() {
     []
   );
 
-  // Load public home feed
+  // Load dynamic public listings feed only for Anonymous visitors
   useEffect(() => {
+    if (!isHydrated || currentUser) return;
     let active = true;
     getHomeFeed()
       .then((data) => {
@@ -78,7 +79,7 @@ export default function HomePage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [isHydrated, currentUser]);
 
   // Load role-specific dynamic home data when logged in
   useEffect(() => {
@@ -155,7 +156,7 @@ export default function HomePage() {
               className={buttonVariants({ variant: "default", size: "lg" })}
             >
               <FiSearch className="h-4 w-4" />
-              Search Map
+              Browse Apartments
             </Link>
 
             {!currentUser ? (
@@ -204,6 +205,114 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Anonymous Dynamic Public Listings (Landlord-published listings only) */}
+      {isHydrated && !currentUser && (
+        <section className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-semibold tracking-tight">
+              Recently Listed Apartments
+            </h2>
+            {feedError && (
+              <span className="text-xs text-muted-foreground">
+                Start the Express server to load live listings.
+              </span>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            {/* Recently Listed Available Units */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">
+                  Available Unit Listings
+                </CardTitle>
+                <CardDescription>
+                  Latest openings published by property managers
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-2.5">
+                {feed?.recentUnits.length ? (
+                  feed.recentUnits.map((unit) => (
+                    <Link
+                      key={unit._id}
+                      href={`/details/${encodeURIComponent(unit.building.placeId)}`}
+                      className="block rounded-lg border p-3 transition-colors hover:border-primary"
+                    >
+                      <div className="flex items-center justify-between gap-2 text-sm font-medium">
+                        <span className="truncate">
+                          {unit.building.name} · Unit {unit.unitNumber}
+                        </span>
+                        <Badge variant="secondary" className="shrink-0 text-xs">
+                          {unit.bedrooms === 0 ? "Studio" : `${unit.bedrooms} BR`}
+                        </Badge>
+                      </div>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {unit.building.address} · Available{" "}
+                        {formatDate(unit.availableDate)}
+                      </p>
+                    </Link>
+                  ))
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    No units listed yet. Browse the Apartments map to explore buildings.
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Managed Buildings */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">
+                  Verified Managed Buildings
+                </CardTitle>
+                <CardDescription>
+                  Buildings with direct landlord tour requests
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-2.5">
+                {feed?.claimedBuildings.length ? (
+                  feed.claimedBuildings.map((b) => {
+                    const ll =
+                      b.landlord && typeof b.landlord === "object"
+                        ? (b.landlord as LandlordUser)
+                        : null;
+                    return (
+                      <div
+                        key={b.placeId}
+                        className="rounded-lg border p-3 space-y-1 transition-colors hover:border-primary"
+                      >
+                        <Link
+                          href={`/details/${encodeURIComponent(b.placeId)}`}
+                          className="block truncate text-sm font-medium hover:underline"
+                        >
+                          {b.name}
+                        </Link>
+                        <p className="truncate text-xs text-muted-foreground">
+                          {b.address}
+                        </p>
+                        {ll && (
+                          <Link
+                            href={`/profile/${ll._id}`}
+                            className="inline-block text-xs font-medium text-primary hover:underline"
+                          >
+                            Managed by {ll.companyName || ll.displayName} →
+                          </Link>
+                        )}
+                      </div>
+                    );
+                  })
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    No managed buildings yet. Landlords can claim buildings from the Apartments map.
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        </section>
+      )}
+
       {/* Personalized Renter Home */}
       {currentUser?.role === "RENTER" && (
         <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -226,7 +335,7 @@ export default function HomePage() {
             <CardContent className="space-y-2">
               {savedBuildings.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
-                  No saved buildings yet. Search the map to save apartments.
+                  No saved buildings yet. Browse Apartments to save candidates.
                 </p>
               ) : (
                 savedBuildings.slice(0, 4).map(({ building, savedAt }) => (
@@ -259,7 +368,7 @@ export default function HomePage() {
                   Your Latest Ranking
                 </CardTitle>
                 <CardDescription>
-                  Total weekly round-trip commute
+                  Total weekly round-trip commute (top 5 saved)
                 </CardDescription>
               </div>
               <Link
@@ -412,7 +521,7 @@ export default function HomePage() {
             <CardContent className="space-y-2">
               {managedBuildings.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
-                  Search Geoapify to claim your first building.
+                  Browse Apartments to claim your first building.
                 </p>
               ) : (
                 managedBuildings.slice(0, 4).map((b) => (
@@ -517,133 +626,6 @@ export default function HomePage() {
           </Card>
         </section>
       )}
-
-      {/* Dynamic Community Feed (Live from MongoDB — shown for Anonymous & below logged-in dashboard) */}
-      <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold tracking-tight">
-            Latest Activity on RentRoute
-          </h2>
-          {feedError && (
-            <span className="text-xs text-muted-foreground">
-              Start the Express server to load live activity.
-            </span>
-          )}
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          {/* Recently Listed Units */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Recently Listed Units</CardTitle>
-              <CardDescription>Latest available apartment units</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-2.5">
-              {feed?.recentUnits.length ? (
-                feed.recentUnits.map((unit) => (
-                  <Link
-                    key={unit._id}
-                    href={`/details/${encodeURIComponent(unit.building.placeId)}`}
-                    className="block rounded-lg border p-3 transition-colors hover:bg-muted/50"
-                  >
-                    <div className="flex items-center justify-between gap-2 text-sm font-medium">
-                      <span className="truncate">
-                        {unit.building.name} · #{unit.unitNumber}
-                      </span>
-                      <Badge variant="secondary" className="shrink-0 text-xs">
-                        {unit.bedrooms === 0 ? "Studio" : `${unit.bedrooms} BR`}
-                      </Badge>
-                    </div>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      Available {formatDate(unit.availableDate)}
-                    </p>
-                  </Link>
-                ))
-              ) : (
-                <p className="text-sm text-muted-foreground">
-                  No units listed yet. Landlords can claim buildings and post availability.
-                </p>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Most Recently Saved Buildings */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Most Recently Saved</CardTitle>
-              <CardDescription>Buildings bookmarked by renters</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-2.5">
-              {feed?.recentSaves.length ? (
-                feed.recentSaves.map((save) => (
-                  <Link
-                    key={save._id}
-                    href={`/details/${encodeURIComponent(save.building.placeId)}`}
-                    className="block rounded-lg border p-3 transition-colors hover:bg-muted/50"
-                  >
-                    <div className="truncate text-sm font-medium">
-                      {save.building.name}
-                    </div>
-                    <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                      {save.building.address}
-                    </p>
-                    {save.renter && (
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        Saved by @{save.renter.username} ·{" "}
-                        {formatDate(save.createdAt)}
-                      </p>
-                    )}
-                  </Link>
-                ))
-              ) : (
-                <p className="text-sm text-muted-foreground">
-                  No saved buildings yet. Search the map to bookmark your first apartment.
-                </p>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Newest Members */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-1.5 text-base">
-                <FiUsers className="h-4 w-4 text-muted-foreground" />
-                Newest Members
-              </CardTitle>
-              <CardDescription>
-                Renters and landlords who just joined
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-2.5">
-              {feed?.newestUsers.length ? (
-                feed.newestUsers.map((member) => (
-                  <Link
-                    key={member._id}
-                    href={`/profile/${member._id}`}
-                    className="flex items-center justify-between gap-2 rounded-lg border p-3 transition-colors hover:bg-muted/50"
-                  >
-                    <div className="min-w-0">
-                      <div className="truncate text-sm font-medium">
-                        {member.displayName}
-                      </div>
-                      <div className="truncate text-xs text-muted-foreground">
-                        @{member.username} · Joined {formatDate(member.createdAt)}
-                      </div>
-                    </div>
-                    <Badge variant="outline" className="shrink-0 text-xs">
-                      {member.role === "RENTER" ? "Renter" : "Landlord"}
-                    </Badge>
-                  </Link>
-                ))
-              ) : (
-                <p className="text-sm text-muted-foreground">
-                  No registered members yet. Create the first Renter or Landlord account!
-                </p>
-              )}
-            </CardContent>
-          </Card>
-        </div>
-      </section>
     </main>
   );
 }

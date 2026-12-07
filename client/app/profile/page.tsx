@@ -6,7 +6,6 @@ import {
   FiCheck,
   FiAlertCircle,
   FiLock,
-  FiUsers,
   FiHeart,
   FiHome,
   FiCalendar,
@@ -14,11 +13,7 @@ import {
 } from "react-icons/fi";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { useAuthStore } from "@/store/useAuthStore";
-import {
-  getFollowers,
-  getFollowing,
-  updateProfile,
-} from "@/services/userService";
+import { updateProfile } from "@/services/userService";
 import {
   getLandlordBuildings,
   getSavedBuildings,
@@ -78,8 +73,6 @@ function OwnProfileContent({ user }: { user: AppUser }) {
   const [notice, setNotice] = useState<string | null>(null);
 
   // Grouped related data
-  const [following, setFollowing] = useState<AppUser[]>([]);
-  const [followers, setFollowers] = useState<AppUser[]>([]);
   const [savedBuildings, setSavedBuildings] = useState<SavedBuildingEntry[]>(
     []
   );
@@ -93,14 +86,6 @@ function OwnProfileContent({ user }: { user: AppUser }) {
 
   useEffect(() => {
     let active = true;
-
-    Promise.all([getFollowing(user._id), getFollowers(user._id)])
-      .then(([flwing, flwers]) => {
-        if (!active) return;
-        setFollowing(flwing);
-        setFollowers(flwers);
-      })
-      .catch(() => {});
 
     if (user.role === "RENTER") {
       Promise.all([getSavedBuildings(user._id), getInquiries(user._id)])
@@ -239,7 +224,7 @@ function OwnProfileContent({ user }: { user: AppUser }) {
           <CardContent>
             <form onSubmit={handleSave} className="space-y-4">
               <div className="space-y-1.5">
-                <Label htmlFor="own-username">Username (immutable)</Label>
+                <Label htmlFor="own-username">Username</Label>
                 <Input
                   id="own-username"
                   type="text"
@@ -250,7 +235,7 @@ function OwnProfileContent({ user }: { user: AppUser }) {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="own-displayname">Display Name (public)</Label>
+                <Label htmlFor="own-displayname">Display Name</Label>
                 <Input
                   id="own-displayname"
                   type="text"
@@ -581,77 +566,6 @@ function OwnProfileContent({ user }: { user: AppUser }) {
               </Card>
             </>
           )}
-
-          {/* Following & Followers */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <FiUsers className="h-4 w-4 text-muted-foreground" />
-                  Following ({following.length})
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                {following.length === 0 ? (
-                  <p className="text-xs text-muted-foreground">
-                    Not following anyone yet.
-                  </p>
-                ) : (
-                  following.map((f) => (
-                    <Link
-                      key={f._id}
-                      href={`/profile/${f._id}`}
-                      className="flex items-center justify-between rounded-md border px-3 py-2 text-xs hover:border-primary"
-                    >
-                      <span className="font-medium">
-                        {f.displayName}{" "}
-                        <span className="text-muted-foreground">
-                          @{f.username}
-                        </span>
-                      </span>
-                      <Badge variant="outline" className="text-[11px]">
-                        {f.role === "RENTER" ? "Renter" : "Landlord"}
-                      </Badge>
-                    </Link>
-                  ))
-                )}
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <FiUsers className="h-4 w-4 text-muted-foreground" />
-                  Followers ({followers.length})
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                {followers.length === 0 ? (
-                  <p className="text-xs text-muted-foreground">
-                    No followers yet.
-                  </p>
-                ) : (
-                  followers.map((f) => (
-                    <Link
-                      key={f._id}
-                      href={`/profile/${f._id}`}
-                      className="flex items-center justify-between rounded-md border px-3 py-2 text-xs hover:border-primary"
-                    >
-                      <span className="font-medium">
-                        {f.displayName}{" "}
-                        <span className="text-muted-foreground">
-                          @{f.username}
-                        </span>
-                      </span>
-                      <Badge variant="outline" className="text-[11px]">
-                        {f.role === "RENTER" ? "Renter" : "Landlord"}
-                      </Badge>
-                    </Link>
-                  ))
-                )}
-              </CardContent>
-            </Card>
-          </div>
         </div>
       </div>
     </main>

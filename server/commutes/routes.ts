@@ -9,6 +9,31 @@ import {
 } from "../services/traveltime";
 import { requireRenter, requireSelf } from "../middleware/auth";
 
+export const MAX_COMPARE_BUILDINGS = 5;
+export const MAX_ANON_DESTINATIONS = 3;
+
+const VALID_MODES = new Set<TravelMode>(["walk", "bike", "transit", "drive"]);
+const MAX_PREVIEW_CACHE_ENTRIES = 500;
+const previewCommuteCache = new Map<string, number>();
+
+function makeCoordKey(
+  bLat: number,
+  bLon: number,
+  dLat: number,
+  dLon: number,
+  mode: TravelMode
+): string {
+  return `${bLat.toFixed(4)},${bLon.toFixed(4)}->${dLat.toFixed(4)},${dLon.toFixed(4)}:${mode}`;
+}
+
+function setPreviewCache(key: string, minutes: number) {
+  if (previewCommuteCache.size >= MAX_PREVIEW_CACHE_ENTRIES) {
+    const oldestKey = previewCommuteCache.keys().next().value;
+    if (oldestKey !== undefined) previewCommuteCache.delete(oldestKey);
+  }
+  previewCommuteCache.set(key, minutes);
+}
+
 export default function CommuteRoutes(app: Express) {
   const destinationsDao = DestinationsDao();
   const buildingsDao = BuildingsDao();
@@ -22,8 +47,9 @@ export default function CommuteRoutes(app: Express) {
       const requestedPlaceIds = rawBuildings
         .split(",")
         .map((s) => s.trim())
-        .filter(Boolean);
+        .filter(Boolean); // remove empty strings
 
+      // Get the user's destinations for this operation
       const destinations = await destinationsDao.findByRenter(uid);
 
       // If no specific buildings param given, default to the renter's saved buildings
@@ -36,6 +62,14 @@ export default function CommuteRoutes(app: Express) {
         lon: number;
       }> = [];
 
+      // Begin commute fetching sequence
+      if (requestedPlaceIds.length > MAX_COMPARE_BUILDINGS) {
+        res.status(400).json({
+          message: `You can compare at most ${MAX_COMPARE_BUILDINGS} buildings at a time.`,
+        });
+        return;
+      }
+
       if (requestedPlaceIds.length > 0) {
         const cached = await buildingsDao.findByPlaceIds(requestedPlaceIds);
         const byPlaceId = new Map(cached.map((b) => [b.placeId, b]));
@@ -45,6 +79,7 @@ export default function CommuteRoutes(app: Express) {
           if (!doc) {
             const remote = await getPlaceDetails(placeId).catch(() => null);
             if (remote) {
+              // use geoapify data as source of truth
               doc = await buildingsDao.upsertBuilding({
                 placeId,
                 name: remote.name,
@@ -60,17 +95,19 @@ export default function CommuteRoutes(app: Express) {
         }
       } else {
         const saved = await buildingsDao.getSavedBuildingsByUser(uid);
-        targetBuildings = saved.map(
-          (s) =>
-            s.building as unknown as {
-              _id: unknown;
-              placeId: string;
-              name: string;
-              address: string;
-              lat: number;
-              lon: number;
-            }
-        );
+        targetBuildings = saved
+          .slice(0, MAX_COMPARE_BUILDINGS)
+          .map(
+            (s) =>
+              s.building as unknown as {
+                _id: unknown;
+                placeId: string;
+                name: string;
+                address: string;
+                lat: number;
+                lon: number;
+              }
+          );
       }
 
       if (targetBuildings.length === 0 || destinations.length === 0) {
@@ -231,6 +268,162 @@ export default function CommuteRoutes(app: Express) {
     }
   };
 
+  // POST /api/commutes/preview (Public — 1 building, up to 3 destinations, coordinate-cached)
+  const previewCommute = async (req: Request, res: Response) => {
+    try {
+      const { building, destinations } = req.body ?? {};
+
+      const bLat = Number(building?.lat);
+      const bLon = Number(building?.lon);
+      if (
+        !building ||
+        typeof building.placeId !== "string" ||
+        Number.isNaN(bLat) ||
+        Number.isNaN(bLon)
+      ) {
+        res.status(400).json({ message: "A valid building with coordinates is required." });
+        return;
+      }
+
+      if (!Array.isArray(destinations) || destinations.length === 0) {
+        res.status(400).json({ message: "Add at least 1 destination to calculate commutes." });
+        return;
+      }
+
+      if (destinations.length > MAX_ANON_DESTINATIONS) {
+        res.status(400).json({
+          message: `Anonymous preview is limited to ${MAX_ANON_DESTINATIONS} destinations. Sign up for up to 5 saved destinations.`,
+        });
+        return;
+      }
+
+      const normalizedDests: Array<{
+        id: string;
+        name: string;
+        address: string;
+        lat: number;
+        lon: number;
+        tripsPerWeek: number;
+        mode: TravelMode;
+      }> = [];
+
+      for (let i = 0; i < destinations.length; i += 1) {
+        const d = destinations[i];
+        const lat = Number(d?.lat);
+        const lon = Number(d?.lon);
+        const trips = Number(d?.tripsPerWeek);
+        const mode = d?.mode as TravelMode;
+
+        if (
+          typeof d?.name !== "string" ||
+          !d.name.trim() ||
+          Number.isNaN(lat) ||
+          Number.isNaN(lon) ||
+          !Number.isFinite(trips) ||
+          trips < 1 ||
+          trips > 21 ||
+          !VALID_MODES.has(mode)
+        ) {
+          res.status(400).json({ message: "One or more destinations are invalid." });
+          return;
+        }
+
+        normalizedDests.push({
+          id: typeof d.id === "string" && d.id ? d.id : `anon-d-${i}`,
+          name: d.name.trim(),
+          address: typeof d.address === "string" ? d.address.trim() : "",
+          lat,
+          lon,
+          tripsPerWeek: Math.round(trips),
+          mode,
+        });
+      }
+
+      // Check coordinate-rounded preview cache first; batch misses by travel mode (<= 3 modes -> 1 TravelTime call)
+      const minutesByDestId = new Map<string, number>();
+      const missingByMode = new Map<TravelMode, typeof normalizedDests>();
+
+      for (const d of normalizedDests) {
+        const key = makeCoordKey(bLat, bLon, d.lat, d.lon, d.mode);
+        const cached = previewCommuteCache.get(key);
+        if (cached !== undefined) {
+          minutesByDestId.set(d.id, cached);
+        } else {
+          const group = missingByMode.get(d.mode) ?? [];
+          group.push(d);
+          missingByMode.set(d.mode, group);
+        }
+      }
+
+      let usedFallback = false;
+      let cacheHit = true;
+
+      if (missingByMode.size > 0) {
+        cacheHit = false;
+        const tasks: TravelTimeSearchTask[] = [];
+        for (const [mode, group] of missingByMode.entries()) {
+          tasks.push({
+            searchId: `preview-${mode}`,
+            origin: { id: "preview-origin", lat: bLat, lon: bLon },
+            destinations: group.map((d) => ({ id: d.id, lat: d.lat, lon: d.lon })),
+            mode,
+          });
+        }
+
+        const batch = await computeOneWayMinutesMultiBatch(tasks);
+        usedFallback = batch.usedFallback;
+
+        for (const [mode, group] of missingByMode.entries()) {
+          const result = batch.resultsBySearchId.get(`preview-${mode}`);
+          if (!result) continue;
+          for (const d of group) {
+            const mins = result.minutesByDestId.get(d.id) ?? 10;
+            minutesByDestId.set(d.id, mins);
+            if (!result.fallbackDestIds.has(d.id)) {
+              setPreviewCache(makeCoordKey(bLat, bLon, d.lat, d.lon, mode), mins);
+            }
+          }
+        }
+      }
+
+      let weeklyMinutes = 0;
+      const breakdown = normalizedDests.map((d) => {
+        const oneWayMinutes = minutesByDestId.get(d.id) ?? 0;
+        const weeklyForDest = oneWayMinutes * 2 * d.tripsPerWeek;
+        weeklyMinutes += weeklyForDest;
+        return {
+          destinationId: d.id,
+          name: d.name,
+          address: d.address,
+          lat: d.lat,
+          lon: d.lon,
+          mode: d.mode,
+          tripsPerWeek: d.tripsPerWeek,
+          oneWayMinutes,
+          weeklyMinutes: weeklyForDest,
+        };
+      });
+
+      res.json({
+        ranking: {
+          placeId: building.placeId,
+          name: typeof building.name === "string" ? building.name : "",
+          address: typeof building.address === "string" ? building.address : "",
+          lat: bLat,
+          lon: bLon,
+          weeklyMinutes,
+          breakdown,
+        },
+        usedFallback,
+        cacheHit,
+      });
+    } catch (err) {
+      console.error("Preview commute error:", err);
+      res.status(500).json({ message: "Unable to calculate preview commute." });
+    }
+  };
+
+  app.post("/api/commutes/preview", previewCommute);
   app.get(
     "/api/users/:uid/commutes",
     requireRenter,

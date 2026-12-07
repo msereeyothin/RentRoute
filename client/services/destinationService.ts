@@ -1,9 +1,28 @@
 import { api } from "./api";
 import type {
+  BuildingCommuteRanking,
+  BuildingSummary,
   CommuteResponse,
   DestinationItem,
   DestinationPayload,
+  TravelMode,
 } from "@/types";
+
+export interface AnonDestination {
+  id: string;
+  name: string;
+  address: string;
+  lat: number;
+  lon: number;
+  tripsPerWeek: number;
+  mode: TravelMode;
+}
+
+export interface PreviewCommuteResponse {
+  ranking: BuildingCommuteRanking;
+  usedFallback: boolean;
+  cacheHit: boolean;
+}
 
 export async function getDestinations(uid: string): Promise<DestinationItem[]> {
   const { data } = await api.get<DestinationItem[]>(
@@ -53,6 +72,17 @@ export async function getCommutes(
   const { data } = await api.get<CommuteResponse>(
     `/api/users/${uid}/commutes`,
     { params }
+  );
+  return data;
+}
+
+export async function previewCommute(
+  building: BuildingSummary,
+  destinations: AnonDestination[]
+): Promise<PreviewCommuteResponse> {
+  const { data } = await api.post<PreviewCommuteResponse>(
+    "/api/commutes/preview",
+    { building, destinations }
   );
   return data;
 }

@@ -26,6 +26,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 
+const MAX_RENTER_DESTINATIONS = 5;
+
 const MODES: { value: TravelMode; label: string }[] = [
   { value: "transit", label: "Transit" },
   { value: "walk", label: "Walk" },
@@ -147,9 +149,11 @@ function DestinationsWorkspace() {
     };
   }, [addrQuery, selectedPlace]);
 
+  const atLimit = destinations.length >= MAX_RENTER_DESTINATIONS;
+
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!currentUser) return;
+    if (!currentUser || atLimit) return;
     setError(null);
 
     if (!name.trim()) {
@@ -244,9 +248,14 @@ function DestinationsWorkspace() {
       <div className="border-b p-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <h1 className="text-base font-bold">My Destinations</h1>
+            <div className="flex items-center gap-2">
+              <h1 className="text-base font-bold">My Destinations</h1>
+              <Badge variant="outline" className="font-mono text-[11px]">
+                {destinations.length}/{MAX_RENTER_DESTINATIONS}
+              </Badge>
+            </div>
             <p className="text-xs text-muted-foreground">
-              Places you travel to each week — pins appear live on the map.
+              Save up to {MAX_RENTER_DESTINATIONS} weekly places — pins appear live on the map.
             </p>
           </div>
           <Link
@@ -268,6 +277,11 @@ function DestinationsWorkspace() {
           </div>
         )}
 
+        {atLimit ? (
+          <div className="rounded-lg border border-dashed bg-muted/30 p-3 text-xs text-muted-foreground">
+            Maximum of {MAX_RENTER_DESTINATIONS} destinations reached. Delete one below to add a new place.
+          </div>
+        ) : (
         <form onSubmit={handleAdd} className="space-y-2.5">
           <div className="space-y-1">
             <Label htmlFor="dest-name" className="text-xs">
@@ -363,6 +377,7 @@ function DestinationsWorkspace() {
             {submitting ? "Adding..." : "Add Destination"}
           </Button>
         </form>
+        )}
       </div>
 
       {/* Saved Destinations List */}

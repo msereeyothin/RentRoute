@@ -73,7 +73,7 @@ export default function BuildingRoutes(app: Express) {
       const cachedByPlaceId = new Map(cachedDocs.map((d) => [d.placeId, d]));
 
       const currentUser = req.session.currentUser;
-      const { saveCountById, unitCountById, savedByCurrentRenter } =
+      const { unitCountById, savedByCurrentRenter } =
         await dao.getLocalStatsForBuildings(
           cachedDocs.map((d) => d._id),
           currentUser?.role === "RENTER" ? currentUser._id : undefined
@@ -91,7 +91,6 @@ export default function BuildingRoutes(app: Express) {
         return {
           ...item,
           localId,
-          saveCount: localId ? saveCountById.get(localId) ?? 0 : 0,
           availableUnitCount: localId ? unitCountById.get(localId) ?? 0 : 0,
           isSaved: localId ? savedByCurrentRenter.has(localId) : false,
           isClaimed: Boolean(landlordId),
@@ -118,6 +117,7 @@ export default function BuildingRoutes(app: Express) {
       const text =
         typeof req.query.text === "string" ? req.query.text.trim() : "";
       if (text.length < 2) {
+        // only autocomplete after 2 characters
         res.json([]);
         return;
       }
@@ -144,19 +144,16 @@ export default function BuildingRoutes(app: Express) {
       }
 
       const currentUser = req.session.currentUser;
-      const [savers, units] = local
+      const [units, currentRenterSaved] = local
         ? await Promise.all([
-            dao.getSaversForBuilding(local._id),
             dao.getUnitsForBuilding(local._id),
+            currentUser?.role === "RENTER"
+              ? dao
+                  .getLocalStatsForBuildings([local._id], currentUser._id)
+                  .then((s) => s.savedByCurrentRenter.has(String(local._id)))
+              : Promise.resolve(false),
           ])
-        : [[], []];
-
-      const isSaved =
-        currentUser?.role === "RENTER"
-          ? savers.some(
-              (s) => String((s.renter as { _id?: unknown })._id) === currentUser._id
-            )
-          : false;
+        : [[], false];
 
       const landlordObj = local?.landlord as { _id?: unknown } | null | undefined;
       const landlordId = landlordObj?._id ? String(landlordObj._id) : null;
@@ -182,29 +179,11 @@ export default function BuildingRoutes(app: Express) {
         amenities: local?.amenities ?? [],
         transitNotes: local?.transitNotes ?? "",
         units,
-        saveCount: savers.length,
-        savers,
-        isSaved,
+        isSaved: currentRenterSaved,
       });
     } catch (err) {
       console.error("Building details error:", err);
       res.status(500).json({ message: "Unable to load building details." });
-    }
-  };
-
-  // GET /api/buildings/:placeId/savers
-  const getBuildingSavers = async (req: Request, res: Response) => {
-    try {
-      const local = await dao.findByPlaceId(String(req.params.placeId));
-      if (!local) {
-        res.json([]);
-        return;
-      }
-      const savers = await dao.getSaversForBuilding(local._id);
-      res.json(savers);
-    } catch (err) {
-      console.error("Get savers error:", err);
-      res.status(500).json({ message: "Unable to load savers." });
     }
   };
 
@@ -370,7 +349,6 @@ export default function BuildingRoutes(app: Express) {
   app.get("/api/search", search);
   app.get("/api/autocomplete", autocomplete);
   app.get("/api/buildings/:placeId", getBuildingDetails);
-  app.get("/api/buildings/:placeId/savers", getBuildingSavers);
   app.get("/api/users/:uid/saved", getUserSaved);
   app.post(
     "/api/users/:uid/saved/:placeId",

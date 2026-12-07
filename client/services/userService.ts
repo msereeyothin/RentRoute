@@ -38,27 +38,6 @@ export async function updateProfile(
   return data;
 }
 
-export async function getFollowing(uid: string): Promise<AppUser[]> {
-  const { data } = await api.get<AppUser[]>(`/api/users/${uid}/following`);
-  return data;
-}
-
-export async function getFollowers(uid: string): Promise<AppUser[]> {
-  const { data } = await api.get<AppUser[]>(`/api/users/${uid}/followers`);
-  return data;
-}
-
-export async function followUser(uid: string, targetId: string): Promise<void> {
-  await api.post(`/api/users/${uid}/following/${targetId}`);
-}
-
-export async function unfollowUser(
-  uid: string,
-  targetId: string
-): Promise<void> {
-  await api.delete(`/api/users/${uid}/following/${targetId}`);
-}
-
 export async function getHomeFeed(): Promise<HomeFeedResponse> {
   const { data } = await api.get<HomeFeedResponse>("/api/home");
   return data;

@@ -26,6 +26,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
+const MAX_COMPARE_BUILDINGS = 5;
+
 function CompareWorkspace({ idsParam }: { idsParam: string }) {
   const router = useRouter();
   const currentUser = useAuthStore((s) => s.currentUser);
@@ -64,10 +66,11 @@ function CompareWorkspace({ idsParam }: { idsParam: string }) {
         setSaved(savedEntries);
 
         const savedPlaceIds = savedEntries.map((s) => s.building.placeId);
-        const activeIds =
+        const activeIds = (
           urlIds.length > 0
             ? urlIds.filter((id) => savedPlaceIds.includes(id))
-            : savedPlaceIds;
+            : savedPlaceIds
+        ).slice(0, MAX_COMPARE_BUILDINGS);
 
         if (activeIds.length === 0) {
           setRankings([]);
@@ -148,13 +151,20 @@ function CompareWorkspace({ idsParam }: { idsParam: string }) {
     setPadding,
   ]);
 
-  const activeIds =
+  const activeIds = (
     urlIds.length > 0
       ? urlIds
-      : saved.map((s) => s.building.placeId);
+      : saved.map((s) => s.building.placeId)
+  ).slice(0, MAX_COMPARE_BUILDINGS);
+
+  const atLimit = activeIds.length >= MAX_COMPARE_BUILDINGS;
 
   const toggleBuildingId = (placeId: string) => {
-    const next = activeIds.includes(placeId)
+    const isChecked = activeIds.includes(placeId);
+    if (!isChecked && atLimit) {
+      return;
+    }
+    const next = isChecked
       ? activeIds.filter((id) => id !== placeId)
       : [...activeIds, placeId];
     if (next.length === 0) {
@@ -197,28 +207,39 @@ function CompareWorkspace({ idsParam }: { idsParam: string }) {
           </Link>
         </div>
 
-        {/* Saved Buildings Selection Pills (URL-encoded) */}
+        {/* Saved Buildings Selection Pills (URL-encoded, capped at MAX_COMPARE_BUILDINGS) */}
         {saved.length > 0 && (
           <div className="space-y-1.5">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-              Saved Buildings Included ({activeIds.length}/{saved.length})
+            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+              <span>
+                Comparing ({activeIds.length}/{Math.min(saved.length, MAX_COMPARE_BUILDINGS)} max)
+              </span>
+              {atLimit && saved.length > MAX_COMPARE_BUILDINGS && (
+                <span className="font-normal normal-case text-foreground">
+                  Max {MAX_COMPARE_BUILDINGS} — uncheck one to swap
+                </span>
+              )}
             </div>
             <div className="flex flex-wrap gap-1.5">
               {saved.map(({ building }) => {
                 const checked = activeIds.includes(building.placeId);
+                const disabled = !checked && atLimit;
                 return (
                   <label
                     key={building.placeId}
                     className={cn(
-                      "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors",
-                      checked
-                        ? "border-primary bg-primary/10 font-medium text-foreground"
-                        : "bg-muted/30 text-muted-foreground hover:text-foreground"
+                      "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors",
+                      disabled
+                        ? "cursor-not-allowed bg-muted/20 text-muted-foreground/50"
+                        : checked
+                          ? "cursor-pointer border-primary bg-primary/10 font-medium text-foreground"
+                          : "cursor-pointer bg-muted/30 text-muted-foreground hover:text-foreground"
                     )}
                   >
                     <input
                       type="checkbox"
                       checked={checked}
+                      disabled={disabled}
                       onChange={() => toggleBuildingId(building.placeId)}
                       className="accent-primary"
                     />

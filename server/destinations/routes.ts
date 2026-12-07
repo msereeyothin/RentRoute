@@ -3,6 +3,7 @@ import DestinationsDao, { type TravelMode } from "./dao";
 import { requireRenter, requireSelf } from "../middleware/auth";
 
 const VALID_MODES = new Set<TravelMode>(["walk", "bike", "transit", "drive"]);
+export const MAX_RENTER_DESTINATIONS = 5;
 
 export default function DestinationRoutes(app: Express) {
   const dao = DestinationsDao();
@@ -48,6 +49,14 @@ export default function DestinationRoutes(app: Express) {
       if (!VALID_MODES.has(mode)) {
         res.status(400).json({
           message: "Mode must be walk, bike, transit, or drive.",
+        });
+        return;
+      }
+
+      const existing = await dao.findByRenter(uid);
+      if (existing.length >= MAX_RENTER_DESTINATIONS) {
+        res.status(400).json({
+          message: `You can save up to ${MAX_RENTER_DESTINATIONS} destinations. Delete one to add another.`,
         });
         return;
       }

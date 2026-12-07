@@ -244,7 +244,7 @@ function ManageWorkspace({ selectedPlaceId }: { selectedPlaceId: string }) {
           className={buttonVariants({ variant: "default", size: "sm" })}
         >
           <FiSearch className="h-4 w-4" />
-          Search & Claim Building
+          Find & Claim Apartment
         </Link>
       </div>
 

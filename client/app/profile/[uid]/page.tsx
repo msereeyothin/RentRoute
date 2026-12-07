@@ -2,24 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
-import {
-  FiUserPlus,
-  FiUserCheck,
-  FiHeart,
-  FiHome,
-  FiUsers,
-  FiAlertCircle,
-  FiArrowLeft,
-} from "react-icons/fi";
+import { useParams } from "next/navigation";
+import { FiHeart, FiHome, FiAlertCircle, FiArrowLeft } from "react-icons/fi";
 import { useAuthStore } from "@/store/useAuthStore";
-import {
-  followUser,
-  getFollowers,
-  getFollowing,
-  getPublicProfile,
-  unfollowUser,
-} from "@/services/userService";
+import { getPublicProfile } from "@/services/userService";
 import {
   getLandlordBuildings,
   getSavedBuildings,
@@ -33,25 +19,17 @@ import type {
   ManagedBuildingItem,
   SavedBuildingEntry,
 } from "@/types";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function PublicProfilePage() {
   const params = useParams<{ uid: string }>();
-  const router = useRouter();
   const uid = params.uid || "";
 
   const currentUser = useAuthStore((s) => s.currentUser);
 
   const [profile, setProfile] = useState<AppUser | null>(null);
-  const [following, setFollowing] = useState<AppUser[]>([]);
-  const [followers, setFollowers] = useState<AppUser[]>([]);
   const [savedBuildings, setSavedBuildings] = useState<SavedBuildingEntry[]>(
     []
   );
@@ -62,7 +40,6 @@ export default function PublicProfilePage() {
     LandlordUnitWithBuilding[]
   >([]);
   const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -73,14 +50,6 @@ export default function PublicProfilePage() {
       .then(async (user) => {
         if (!active) return;
         setProfile(user);
-
-        const [flwing, flwers] = await Promise.all([
-          getFollowing(uid),
-          getFollowers(uid),
-        ]);
-        if (!active) return;
-        setFollowing(flwing);
-        setFollowers(flwers);
 
         if (user.role === "RENTER") {
           const saved = await getSavedBuildings(uid);
@@ -110,30 +79,6 @@ export default function PublicProfilePage() {
   }, [uid]);
 
   const isOwnProfile = currentUser?._id === uid;
-  const isFollowing = Boolean(
-    currentUser && followers.some((f) => f._id === currentUser._id)
-  );
-
-  const handleToggleFollow = async () => {
-    if (!currentUser) {
-      router.push(`/login?next=${encodeURIComponent(`/profile/${uid}`)}`);
-      return;
-    }
-    setBusy(true);
-    try {
-      if (isFollowing) {
-        await unfollowUser(currentUser._id, uid);
-        setFollowers((prev) => prev.filter((f) => f._id !== currentUser._id));
-      } else {
-        await followUser(currentUser._id, uid);
-        setFollowers((prev) => [currentUser, ...prev]);
-      }
-    } catch (err) {
-      setError(getApiErrorMessage(err, "Unable to update follow status."));
-    } finally {
-      setBusy(false);
-    }
-  };
 
   if (loading) {
     return (
@@ -187,36 +132,14 @@ export default function PublicProfilePage() {
           )}
         </div>
 
-        <div className="flex gap-2">
-          {isOwnProfile ? (
-            <Link
-              href="/profile"
-              className={buttonVariants({ variant: "outline", size: "sm" })}
-            >
-              Edit My Profile
-            </Link>
-          ) : (
-            <Button
-              type="button"
-              size="sm"
-              variant={isFollowing ? "outline" : "default"}
-              disabled={busy}
-              onClick={handleToggleFollow}
-            >
-              {isFollowing ? (
-                <>
-                  <FiUserCheck className="h-4 w-4" />
-                  Following
-                </>
-              ) : (
-                <>
-                  <FiUserPlus className="h-4 w-4" />
-                  Follow
-                </>
-              )}
-            </Button>
-          )}
-        </div>
+        {isOwnProfile && (
+          <Link
+            href="/profile"
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            Edit My Profile
+          </Link>
+        )}
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -276,7 +199,7 @@ export default function PublicProfilePage() {
           </CardContent>
         </Card>
 
-        {/* Right 2 Columns: Role-Specific Grouped Lists + Follows */}
+        {/* Right 2 Columns: Role-Specific Grouped Lists */}
         <div className="space-y-5 lg:col-span-2">
           {profile.role === "RENTER" ? (
             <Card>
@@ -386,84 +309,6 @@ export default function PublicProfilePage() {
               </Card>
             </>
           )}
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <FiUsers className="h-4 w-4 text-muted-foreground" />
-                  Following ({following.length})
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                {following.length === 0 ? (
-                  <p className="text-xs text-muted-foreground">
-                    Not following anyone yet.
-                  </p>
-                ) : (
-                  following.map((f) => (
-                    <Link
-                      key={f._id}
-                      href={
-                        currentUser?._id === f._id
-                          ? "/profile"
-                          : `/profile/${f._id}`
-                      }
-                      className="flex items-center justify-between rounded-md border px-3 py-2 text-xs hover:border-primary"
-                    >
-                      <span className="font-medium">
-                        {f.displayName}{" "}
-                        <span className="text-muted-foreground">
-                          @{f.username}
-                        </span>
-                      </span>
-                      <Badge variant="outline" className="text-[11px]">
-                        {f.role === "RENTER" ? "Renter" : "Landlord"}
-                      </Badge>
-                    </Link>
-                  ))
-                )}
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <FiUsers className="h-4 w-4 text-muted-foreground" />
-                  Followers ({followers.length})
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                {followers.length === 0 ? (
-                  <p className="text-xs text-muted-foreground">
-                    No followers yet.
-                  </p>
-                ) : (
-                  followers.map((f) => (
-                    <Link
-                      key={f._id}
-                      href={
-                        currentUser?._id === f._id
-                          ? "/profile"
-                          : `/profile/${f._id}`
-                      }
-                      className="flex items-center justify-between rounded-md border px-3 py-2 text-xs hover:border-primary"
-                    >
-                      <span className="font-medium">
-                        {f.displayName}{" "}
-                        <span className="text-muted-foreground">
-                          @{f.username}
-                        </span>
-                      </span>
-                      <Badge variant="outline" className="text-[11px]">
-                        {f.role === "RENTER" ? "Renter" : "Landlord"}
-                      </Badge>
-                    </Link>
-                  ))
-                )}
-              </CardContent>
-            </Card>
-          </div>
         </div>
       </div>
     </main>

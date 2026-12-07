@@ -6,8 +6,8 @@ See [docs/RentRoute_Spec.md](docs/RentRoute_Spec.md) for the full project specif
 
 ## Key Features
 
-- **Anonymous Visitors:** Browse recent listings and saves on Home, search apartment buildings via Geoapify on a 30/70 map-first interface, inspect building details/availability, and view public user profiles.
-- **Renters:** Save buildings, manage regular destinations (trips/week + walk/bike/transit/drive), view per-building weekly commute panels, compare saved buildings with highlighted routes on a persistent central map, request tours, and follow other users.
+- **Anonymous Visitors:** Browse recently listed available apartments and managed buildings on Home, search apartment buildings via Geoapify on the 30/70 **Apartments** map (`/search`), inspect building details/availability, and view public profiles.
+- **Renters:** Save buildings, manage regular destinations (trips/week + walk/bike/transit/drive), view per-building weekly commute panels, compare up to **5** saved buildings at a time with highlighted routes on a persistent central map, and request tours.
 - **Landlords:** Claim Geoapify buildings, manage building amenities and unit availability (no pricing), and accept/decline renter tour requests.
 
 ## Tech Stack
@@ -28,7 +28,7 @@ Monorepo (`client/` + `server/`) mirroring the CS 4550 course stack:
 RentRoute/
 ├── client/     # Next.js 16 + Tailwind v4 + shadcn/ui + Leaflet frontend
 ├── server/     # Express 5 + Mongoose 9 + TypeScript REST API
-└── docs/       # Project specification & course requirements
+└── docs/       # Project specification & UML design diagram
 ```
 
 ## Local Development

@@ -6,15 +6,14 @@ import { useRouter, useSearchParams } from "next/navigation";
 import {
   FiSearch,
   FiMapPin,
-  FiHeart,
   FiHome,
   FiAlertCircle,
   FiX,
 } from "react-icons/fi";
-import { searchBuildings } from "@/services/buildingService";
+import { autocompleteAddress, searchBuildings } from "@/services/buildingService";
 import { getApiErrorMessage } from "@/services/api";
 import { useMapStore } from "@/store/useMapStore";
-import type { SearchBuildingResult } from "@/types";
+import type { BuildingSummary, SearchBuildingResult } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -33,6 +32,8 @@ function SearchSidebarContent({ criteriaParam }: { criteriaParam: string }) {
   const trimmedCriteria = criteriaParam.trim();
 
   const [query, setQuery] = useState(criteriaParam);
+  const [suggestions, setSuggestions] = useState<BuildingSummary[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
   const [results, setResults] = useState<SearchBuildingResult[]>([]);
   const [loading, setLoading] = useState(Boolean(trimmedCriteria));
   const [error, setError] = useState<string | null>(null);
@@ -50,6 +51,29 @@ function SearchSidebarContent({ criteriaParam }: { criteriaParam: string }) {
     setSelectedPlaceId(null);
     setRoutes([]);
   }, [setPadding, setSelectedPlaceId, setRoutes]);
+
+  // Debounced Geoapify autocomplete while typing in the Apartments search box
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (!showSuggestions || trimmed.length < 3 || trimmed === trimmedCriteria) {
+      return;
+    }
+    let active = true;
+    const timer = setTimeout(() => {
+      autocompleteAddress(trimmed)
+        .then((items) => {
+          if (active) setSuggestions(items);
+        })
+        .catch(() => {
+          if (active) setSuggestions([]);
+        });
+    }, 300);
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [query, showSuggestions, trimmedCriteria]);
 
   // Fetch Geoapify results whenever URL ?criteria= changes
   useEffect(() => {
@@ -76,7 +100,6 @@ function SearchSidebarContent({ criteriaParam }: { criteriaParam: string }) {
             isClaimed: r.isClaimed,
             isManagedByMe: r.isManagedByMe,
             availableUnitCount: r.availableUnitCount,
-            saveCount: r.saveCount,
           })),
           true
         );
@@ -102,6 +125,8 @@ function SearchSidebarContent({ criteriaParam }: { criteriaParam: string }) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setShowSuggestions(false);
+    setSuggestions([]);
     const trimmed = query.trim();
     if (!trimmed) {
       router.push("/search");
@@ -111,6 +136,8 @@ function SearchSidebarContent({ criteriaParam }: { criteriaParam: string }) {
   };
 
   const handleQuickSearch = (term: string) => {
+    setShowSuggestions(false);
+    setSuggestions([]);
     setQuery(term);
     router.push(`/search?criteria=${encodeURIComponent(term)}`);
   };
@@ -121,7 +148,7 @@ function SearchSidebarContent({ criteriaParam }: { criteriaParam: string }) {
       <div className="border-b p-4">
         <form onSubmit={handleSubmit} className="space-y-2">
           <Label htmlFor="building-search" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Search Apartments by Neighborhood or Address
+            Find Apartments by Neighborhood or Address
           </Label>
           <div className="flex gap-2">
             <div className="relative flex-1">
@@ -129,9 +156,17 @@ function SearchSidebarContent({ criteriaParam }: { criteriaParam: string }) {
               <Input
                 id="building-search"
                 type="text"
+                autoComplete="off"
                 placeholder="e.g. Fenway, Boston or 360 Huntington Ave"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onFocus={() => setShowSuggestions(true)}
+                onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setQuery(val);
+                  setShowSuggestions(true);
+                  if (val.trim().length < 3) setSuggestions([]);
+                }}
                 className="pl-8 pr-8"
               />
               {query && (
@@ -140,12 +175,32 @@ function SearchSidebarContent({ criteriaParam }: { criteriaParam: string }) {
                   aria-label="Clear search"
                   onClick={() => {
                     setQuery("");
+                    setSuggestions([]);
+                    setShowSuggestions(false);
                     router.push("/search");
                   }}
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                 >
                   <FiX className="h-3.5 w-3.5" />
                 </button>
+              )}
+              {showSuggestions && suggestions.length > 0 && (
+                <div className="absolute left-0 right-0 top-full z-40 mt-1 max-h-56 overflow-y-auto rounded-md border bg-background shadow-lg">
+                  {suggestions.map((s) => (
+                    <button
+                      key={s.placeId}
+                      type="button"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => handleQuickSearch(s.address)}
+                      className="block w-full border-b px-3 py-2 text-left text-xs last:border-b-0 hover:bg-muted"
+                    >
+                      <div className="font-medium text-foreground">{s.name}</div>
+                      <div className="truncate text-muted-foreground">
+                        {s.address}
+                      </div>
+                    </button>
+                  ))}
+                </div>
               )}
             </div>
             <Button type="submit" disabled={loading}>
@@ -262,15 +317,9 @@ function SearchSidebarContent({ criteriaParam }: { criteriaParam: string }) {
                         Claimed
                       </Badge>
                     )}
-                    <span className="ml-auto flex items-center gap-2.5 text-xs text-muted-foreground tabular-nums">
-                      <span className="inline-flex items-center gap-1">
-                        <FiHeart className="h-3 w-3" />
-                        {b.saveCount}
-                      </span>
-                      <span>
-                        {b.availableUnitCount} unit
-                        {b.availableUnitCount === 1 ? "" : "s"}
-                      </span>
+                    <span className="ml-auto text-xs text-muted-foreground tabular-nums">
+                      {b.availableUnitCount} available unit
+                      {b.availableUnitCount === 1 ? "" : "s"}
                     </span>
                   </div>
                 </Link>

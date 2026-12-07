@@ -8,7 +8,6 @@ import {
   FiHeart,
   FiMapPin,
   FiHome,
-  FiUsers,
   FiClock,
   FiCheck,
   FiEdit2,
@@ -30,6 +29,7 @@ import { useAuthStore } from "@/store/useAuthStore";
 import { useMapStore } from "@/store/useMapStore";
 import type { BuildingCommuteRanking, BuildingDetailsResponse } from "@/types";
 import TourRequestModal from "@/components/TourRequestModal";
+import AnonCommutePanel from "@/components/AnonCommutePanel";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -80,7 +80,6 @@ export default function BuildingDetailsPage() {
             isSaved: data.isSaved,
             isClaimed: data.isClaimed,
             isManagedByMe: data.isManagedByMe,
-            saveCount: data.saveCount,
           },
         ],
         false
@@ -137,7 +136,9 @@ export default function BuildingDetailsPage() {
 
   // Fetch live TravelTime weekly commutes for logged-in Renters and overlay routes on the map
   useEffect(() => {
-    if (!placeId || currentUser?.role !== "RENTER") {
+    if (!placeId) return;
+    if (!currentUser) return; // Anonymous visitors manage preview destinations via AnonCommutePanel
+    if (currentUser.role !== "RENTER") {
       setDestinationsOnMap([], false);
       setRoutes([]);
       return;
@@ -296,7 +297,7 @@ export default function BuildingDetailsPage() {
           className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
         >
           <FiArrowLeft className="h-4 w-4" />
-          Back to Search
+          Back to Apartments
         </Link>
         <div
           role="alert"
@@ -356,7 +357,7 @@ export default function BuildingDetailsPage() {
             className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
           >
             <FiArrowLeft className="h-3.5 w-3.5" />
-            Back to Search
+            Back to Apartments
           </Link>
 
           <div>
@@ -410,21 +411,17 @@ export default function BuildingDetailsPage() {
           </div>
 
           {!currentUser ? (
-            <div className="rounded-lg border border-dashed bg-muted/30 p-4 space-y-3">
-              <p className="text-xs text-muted-foreground">
-                Log in as a Renter to calculate total weekly round-trip commute
-                times from this building to your campus, work, gym, and groceries.
-              </p>
-              <Link
-                href={`/login?next=${encodeURIComponent(detailsReturnPath)}`}
-                className={cn(
-                  buttonVariants({ variant: "default", size: "sm" }),
-                  "w-full"
-                )}
-              >
-                Log in to see commutes
-              </Link>
-            </div>
+            <AnonCommutePanel
+              key={details.placeId}
+              building={{
+                placeId: details.placeId,
+                name: details.name,
+                address: details.address,
+                lat: details.lat,
+                lon: details.lon,
+              }}
+              returnPath={detailsReturnPath}
+            />
           ) : currentUser.role === "RENTER" ? (
             commuteLoading ? (
               <div className="space-y-2">
@@ -519,35 +516,6 @@ export default function BuildingDetailsPage() {
               publish unit availability.
             </div>
           )}
-
-          <Separator />
-
-          {/* Coordinates / Remote Metadata */}
-          <div className="space-y-1.5 text-xs text-muted-foreground">
-            <div className="font-semibold uppercase tracking-wide">
-              Location Details
-            </div>
-            {details.neighborhood && (
-              <div className="flex justify-between">
-                <span>Neighborhood</span>
-                <span className="font-medium text-foreground">
-                  {details.neighborhood}
-                </span>
-              </div>
-            )}
-            <div className="flex justify-between">
-              <span>Coordinates</span>
-              <span className="font-mono tabular-nums text-foreground">
-                {details.lat.toFixed(4)}, {details.lon.toFixed(4)}
-              </span>
-            </div>
-            <div className="flex justify-between">
-              <span>Total Saves</span>
-              <span className="font-mono tabular-nums text-foreground">
-                {details.saveCount}
-              </span>
-            </div>
-          </div>
         </div>
       </aside>
 
@@ -777,46 +745,6 @@ export default function BuildingDetailsPage() {
             ) : (
               <p className="text-xs text-muted-foreground">
                 No unit availability posted yet for this building.
-              </p>
-            )}
-          </section>
-
-          <Separator />
-
-          {/* Renters Who Saved This Building (Required Local User Links) */}
-          <section className="space-y-2.5">
-            <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              <FiUsers className="h-3.5 w-3.5" />
-              Saved By ({details.saveCount} Renter
-              {details.saveCount === 1 ? "" : "s"})
-            </h2>
-
-            {details.savers.length > 0 ? (
-              <div className="space-y-1.5">
-                {details.savers.map((item) => {
-                  const isOwn = currentUser?._id === item.renter._id;
-                  return (
-                    <Link
-                      key={item.renter._id}
-                      href={isOwn ? "/profile" : `/profile/${item.renter._id}`}
-                      className="flex items-center justify-between rounded-md border bg-card px-3 py-2 text-xs transition-colors hover:border-primary"
-                    >
-                      <div className="min-w-0">
-                        <span className="font-medium text-foreground">
-                          {item.renter.displayName}
-                        </span>{" "}
-                        <span className="text-muted-foreground">
-                          @{item.renter.username}
-                        </span>
-                      </div>
-                      <span className="shrink-0 text-primary">Profile →</span>
-                    </Link>
-                  );
-                })}
-              </div>
-            ) : (
-              <p className="text-xs text-muted-foreground">
-                Be the first renter to save this building.
               </p>
             )}
           </section>

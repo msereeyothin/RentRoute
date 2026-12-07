@@ -1,6 +1,6 @@
 import type { Express, Request, Response } from "express";
 import bcrypt from "bcryptjs";
-import UsersDao, { isValidObjectId } from "./dao";
+import UsersDao from "./dao";
 import { requireLogin, requireSelf, type UserRole } from "../middleware/auth";
 
 export default function UserRoutes(app: Express) {
@@ -121,12 +121,18 @@ export default function UserRoutes(app: Express) {
 
       const user = await dao.findByUsernameWithPassword(username);
       if (!user || !user.passwordHash) {
+        if (process.env.SERVER_ENV === "development") {
+          console.warn(`Login 401: no user matched "${username.trim()}"`);
+        }
         res.status(401).json({ message: "Invalid username or password." });
         return;
       }
 
       const valid = await bcrypt.compare(password, user.passwordHash);
       if (!valid) {
+        if (process.env.SERVER_ENV === "development") {
+          console.warn(`Login 401: password mismatch for "${user.username}"`);
+        }
         res.status(401).json({ message: "Invalid username or password." });
         return;
       }
@@ -207,71 +213,10 @@ export default function UserRoutes(app: Express) {
     }
   };
 
-  const getFollowing = async (req: Request, res: Response) => {
-    try {
-      const list = await dao.getFollowing(String(req.params.uid));
-      res.json(list);
-    } catch (err) {
-      console.error("Get following error:", err);
-      res.status(500).json({ message: "Unable to fetch following list." });
-    }
-  };
-
-  const getFollowers = async (req: Request, res: Response) => {
-    try {
-      const list = await dao.getFollowers(String(req.params.uid));
-      res.json(list);
-    } catch (err) {
-      console.error("Get followers error:", err);
-      res.status(500).json({ message: "Unable to fetch followers list." });
-    }
-  };
-
-  const follow = async (req: Request, res: Response) => {
-    try {
-      const uid = String(req.params.uid);
-      const targetId = String(req.params.targetId);
-      if (uid === targetId) {
-        res.status(400).json({ message: "You cannot follow yourself." });
-        return;
-      }
-      if (!isValidObjectId(targetId)) {
-        res.status(404).json({ message: "Target user not found." });
-        return;
-      }
-      const target = await dao.findPublicById(targetId);
-      if (!target) {
-        res.status(404).json({ message: "Target user not found." });
-        return;
-      }
-      const record = await dao.followUser(uid, targetId);
-      res.status(201).json(record);
-    } catch (err) {
-      console.error("Follow error:", err);
-      res.status(500).json({ message: "Unable to follow user." });
-    }
-  };
-
-  const unfollow = async (req: Request, res: Response) => {
-    try {
-      const uid = String(req.params.uid);
-      const targetId = String(req.params.targetId);
-      await dao.unfollowUser(uid, targetId);
-      res.sendStatus(204);
-    } catch (err) {
-      console.error("Unfollow error:", err);
-      res.status(500).json({ message: "Unable to unfollow user." });
-    }
-  };
-
   app.post("/api/users/register", register);
   app.post("/api/users/login", login);
   app.post("/api/users/logout", logout);
   app.get("/api/users/me", requireLogin, me);
   app.get("/api/users/:uid", getPublicProfile);
   app.put("/api/users/:uid", requireSelf, updateProfile);
-  app.get("/api/users/:uid/following", getFollowing);
-  app.get("/api/users/:uid/followers", getFollowers);
-  app.post("/api/users/:uid/following/:targetId", requireSelf, follow);
-  app.delete("/api/users/:uid/following/:targetId", requireSelf, unfollow);
 }

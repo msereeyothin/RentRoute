@@ -23,19 +23,19 @@ export default function NavBar() {
   const navItems: NavItem[] = !currentUser
     ? [
         { href: "/", label: "Home" },
-        { href: "/search", label: "Search" },
+        { href: "/search", label: "Apartments" },
       ]
     : currentUser.role === "RENTER"
       ? [
           { href: "/", label: "Home" },
-          { href: "/search", label: "Search" },
-          { href: "/compare", label: "Compare" },
+          { href: "/search", label: "Apartments" },
           { href: "/destinations", label: "Destinations" },
+          { href: "/compare", label: "Compare" },
           { href: "/profile", label: "Profile" },
         ]
       : [
           { href: "/", label: "Home" },
-          { href: "/search", label: "Search" },
+          { href: "/search", label: "Apartments" },
           { href: "/manage", label: "Manage Buildings" },
           { href: "/inquiries", label: "Inquiries" },
           { href: "/profile", label: "Profile" },

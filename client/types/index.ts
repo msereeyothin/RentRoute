@@ -68,7 +68,6 @@ export interface SearchBuildingResult {
   state?: string;
   postcode?: string;
   categories?: string[];
-  saveCount: number;
   availableUnitCount: number;
   isSaved: boolean;
   isClaimed: boolean;
@@ -94,11 +93,6 @@ export interface UnitListingItem {
   createdAt?: string;
 }
 
-export interface BuildingSaverItem {
-  savedAt: string;
-  renter: AppUser;
-}
-
 export interface BuildingDetailsResponse {
   placeId: string;
   localId: string | null;
@@ -117,8 +111,6 @@ export interface BuildingDetailsResponse {
   amenities: string[];
   transitNotes: string;
   units: UnitListingItem[];
-  saveCount: number;
-  savers: BuildingSaverItem[];
   isSaved: boolean;
 }
 
@@ -133,17 +125,9 @@ export interface HomeUnitItem {
   landlord?: AppUser;
 }
 
-export interface HomeSaveItem {
-  _id: string;
-  createdAt: string;
-  building: BuildingSummary;
-  renter?: AppUser;
-}
-
 export interface HomeFeedResponse {
   recentUnits: HomeUnitItem[];
-  recentSaves: HomeSaveItem[];
-  newestUsers: AppUser[];
+  claimedBuildings: ManagedBuildingItem[];
 }
 
 export type TravelMode = "walk" | "bike" | "transit" | "drive";
