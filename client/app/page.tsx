@@ -48,7 +48,7 @@ export default function HomePage() {
 
   // Renter live home data
   const [savedBuildings, setSavedBuildings] = useState<SavedBuildingEntry[]>(
-    []
+    [],
   );
   const [destinations, setDestinations] = useState<DestinationItem[]>([]);
   const [rankings, setRankings] = useState<BuildingCommuteRanking[]>([]);
@@ -59,10 +59,10 @@ export default function HomePage() {
     ManagedBuildingItem[]
   >([]);
   const [pendingInquiries, setPendingInquiries] = useState<TourRequestItem[]>(
-    []
+    [],
   );
   const [activeUnits, setActiveUnits] = useState<LandlordUnitWithBuilding[]>(
-    []
+    [],
   );
 
   useEffect(() => {
@@ -131,6 +131,13 @@ export default function HomePage() {
                 ? "Compare apartments by your real weekly commute."
                 : `Welcome back, ${currentUser.displayName}`}
             </h1>
+            {!currentUser && (
+              <p className="text-sm text-muted-foreground sm:text-base">
+                RentRoute calculates total weekly travel time across all the
+                places you actually go so you can rank potential apartments side
+                by side and request tours directly from landlords.
+              </p>
+            )}
           </div>
 
           <div className="flex flex-wrap gap-2.5">
@@ -188,6 +195,88 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Anonymous Overview: What RentRoute is, How it works, and Features */}
+      {isHydrated && !currentUser && (
+        <section className="space-y-4">
+          <div className="space-y-1">
+            <h2 className="text-lg font-semibold tracking-tight">
+              How RentRoute Works
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              Try a weekly commute preview right away with no account required,
+              or register as a Renter or Landlord to all features.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <Card>
+              <CardHeader className="space-y-1.5">
+                <div className="flex items-center gap-2">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold tabular-nums text-primary-foreground">
+                    1
+                  </span>
+                  <CardTitle className="text-base">Search Apartments</CardTitle>
+                </div>
+                <CardDescription>
+                  Explore buildings on the interactive map
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="text-sm text-muted-foreground">
+                Search any neighborhood or street address on{" "}
+                <Link
+                  href="/search"
+                  className="font-medium text-foreground hover:text-primary"
+                >
+                  Apartments
+                </Link>{" "}
+                to see building details, landlord-managed amenities, and
+                current unit availability.
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="space-y-1.5">
+                <div className="flex items-center gap-2">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold tabular-nums text-primary-foreground">
+                    2
+                  </span>
+                  <CardTitle className="text-base">Add Weekly Places</CardTitle>
+                </div>
+                <CardDescription>
+                  Mix transit, walk, bike, and drive trips
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="text-sm text-muted-foreground">
+                On any building page, preview weekly round-trip commute times
+                across up to 5 saved destinations.
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="space-y-1.5">
+                <div className="flex items-center gap-2">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold tabular-nums text-primary-foreground">
+                    3
+                  </span>
+                  <CardTitle className="text-base">
+                    Compare &amp; Tour
+                  </CardTitle>
+                </div>
+                <CardDescription>
+                  Rank buildings and connect with landlords
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="text-sm text-muted-foreground">
+                Renters can bookmark buildings, rank up to 5 at once by total
+                weekly commute with map route overlays, and send tour requests.
+                Landlords can claim buildings, post unit availability, and
+                respond to inquiries.
+              </CardContent>
+            </Card>
+          </div>
+        </section>
+      )}
+
       {isHydrated && currentUser?.role !== "LANDLORD" && (
         <section className="space-y-4">
           <div className="flex items-center justify-between">
@@ -225,7 +314,9 @@ export default function HomePage() {
                           {unit.building.name} · Unit {unit.unitNumber}
                         </span>
                         <Badge variant="secondary" className="shrink-0 text-xs">
-                          {unit.bedrooms === 0 ? "Studio" : `${unit.bedrooms} BR`}
+                          {unit.bedrooms === 0
+                            ? "Studio"
+                            : `${unit.bedrooms} BR`}
                         </Badge>
                       </div>
                       <p className="mt-1 text-xs text-muted-foreground">
@@ -236,7 +327,8 @@ export default function HomePage() {
                   ))
                 ) : (
                   <p className="text-sm text-muted-foreground">
-                    No units listed yet. Browse the Apartments map to explore buildings.
+                    No units listed yet. Browse the Apartments map to explore
+                    buildings.
                   </p>
                 )}
               </CardContent>
@@ -294,7 +386,8 @@ export default function HomePage() {
                   })
                 ) : (
                   <p className="text-sm text-muted-foreground">
-                    No managed buildings yet. Landlords can claim buildings from the Apartments map.
+                    No managed buildings yet. Landlords can claim buildings from
+                    the Apartments map.
                   </p>
                 )}
               </CardContent>
@@ -334,7 +427,9 @@ export default function HomePage() {
                     className="flex items-center justify-between gap-2 rounded-lg border p-3 text-sm transition-colors hover:border-primary"
                   >
                     <div className="min-w-0">
-                      <div className="truncate font-medium">{building.name}</div>
+                      <div className="truncate font-medium">
+                        {building.name}
+                      </div>
                       <div className="truncate text-xs text-muted-foreground">
                         {building.address}
                       </div>
@@ -367,7 +462,8 @@ export default function HomePage() {
             <CardContent className="space-y-2">
               {rankings.length === 0 || destinations.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
-                  Save buildings and add at least one destination to see your commute ranking here.
+                  Save buildings and add at least one destination to see your
+                  commute ranking here.
                 </p>
               ) : (
                 rankings.slice(0, 4).map((row, idx) => (
@@ -445,7 +541,8 @@ export default function HomePage() {
             <CardContent className="space-y-2">
               {renterInquiries.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
-                  No tour requests yet. Open a claimed building to request a tour.
+                  No tour requests yet. Open a claimed building to request a
+                  tour.
                 </p>
               ) : (
                 renterInquiries.slice(0, 3).map((tr) => (
