@@ -1,24 +1,17 @@
 import type { Express, Request, Response } from "express";
-import { PUBLIC_USER_PROJECTION } from "../users/dao";
-import { UnitListingModel } from "../units/model";
-import { BuildingModel } from "../buildings/model";
+import UnitsDao from "../units/dao";
+import BuildingsDao from "../buildings/dao";
 
 export default function HomeRoutes(app: Express) {
+  const unitsDao = UnitsDao();
+  const buildingsDao = BuildingsDao();
+
   // Public dynamic home feed (landlord listings only — no other renters' activity exposed)
   app.get("/api/home", async (_req: Request, res: Response) => {
     try {
       const [recentUnits, claimedBuildings] = await Promise.all([
-        UnitListingModel.find({ status: "AVAILABLE" })
-          .sort({ createdAt: -1 })
-          .limit(6)
-          .populate("building", "placeId name address lat lon")
-          .populate("landlord", PUBLIC_USER_PROJECTION)
-          .lean(),
-        BuildingModel.find({ landlord: { $ne: null } })
-          .sort({ updatedAt: -1 })
-          .limit(6)
-          .populate("landlord", PUBLIC_USER_PROJECTION)
-          .lean(),
+        unitsDao.findRecentAvailable(6),
+        buildingsDao.findClaimed(6),
       ]);
 
       res.json({

@@ -23,6 +23,11 @@ export async function autocompleteAddress(
   return data;
 }
 
+export async function getAllBuildings(): Promise<ManagedBuildingItem[]> {
+  const { data } = await api.get<ManagedBuildingItem[]>("/api/buildings");
+  return data;
+}
+
 export async function getBuildingDetails(
   placeId: string
 ): Promise<BuildingDetailsResponse> {

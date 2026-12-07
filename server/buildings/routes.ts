@@ -129,6 +129,16 @@ export default function BuildingRoutes(app: Express) {
     }
   };
 
+  // GET /api/buildings
+  const getAllBuildings = async (_req: Request, res: Response) => {
+    try {
+      res.json(await dao.findAllBuildings());
+    } catch (err) {
+      console.error("Get all buildings error:", err);
+      res.status(500).json({ message: "Unable to load buildings." });
+    }
+  };
+
   // GET /api/buildings/:placeId
   const getBuildingDetails = async (req: Request, res: Response) => {
     try {
@@ -348,8 +358,9 @@ export default function BuildingRoutes(app: Express) {
 
   app.get("/api/search", search);
   app.get("/api/autocomplete", autocomplete);
+  app.get("/api/buildings", getAllBuildings);
   app.get("/api/buildings/:placeId", getBuildingDetails);
-  app.get("/api/users/:uid/saved", getUserSaved);
+  app.get("/api/users/:uid/saved", requireSelf, getUserSaved);
   app.post(
     "/api/users/:uid/saved/:placeId",
     requireRenter,

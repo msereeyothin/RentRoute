@@ -21,7 +21,20 @@ export default function BuildingsDao() {
       .populate("landlord", PUBLIC_USER_PROJECTION)
       .lean();
 
-  const upsertBuilding = (data: UpsertBuildingInput) =>
+  const findAllBuildings = () =>
+    BuildingModel.find()
+      .sort({ name: 1 })
+      .populate("landlord", PUBLIC_USER_PROJECTION)
+      .lean();
+
+  const findClaimed = (limit: number) =>
+    BuildingModel.find({ landlord: { $ne: null } })
+      .sort({ updatedAt: -1 })
+      .limit(limit)
+      .populate("landlord", PUBLIC_USER_PROJECTION)
+      .lean();
+
+  const upsertBuilding =(data: UpsertBuildingInput) =>
     BuildingModel.findOneAndUpdate(
       { placeId: data.placeId },
       {
@@ -179,6 +192,8 @@ export default function BuildingsDao() {
   return {
     findByPlaceId,
     findByPlaceIds,
+    findAllBuildings,
+    findClaimed,
     upsertBuilding,
     getLocalStatsForBuildings,
     getSaversForBuilding,

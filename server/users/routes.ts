@@ -187,7 +187,8 @@ export default function UserRoutes(app: Express) {
         return;
       }
       if (user.role === "RENTER") {
-        res.status(403).json({ message: "Renter profiles are private." });
+        const { _id, username, role, displayName, bio, createdAt } = user;
+        res.json({ _id, username, role, displayName, bio, createdAt });
         return;
       }
       res.json(user);

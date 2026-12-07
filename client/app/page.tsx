@@ -65,9 +65,8 @@ export default function HomePage() {
     []
   );
 
-  // Load dynamic public listings feed only for Anonymous visitors
   useEffect(() => {
-    if (!isHydrated || currentUser) return;
+    if (!isHydrated || currentUser?.role === "LANDLORD") return;
     let active = true;
     getHomeFeed()
       .then((data) => {
@@ -189,8 +188,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Anonymous Dynamic Public Listings (Landlord-published listings only) */}
-      {isHydrated && !currentUser && (
+      {isHydrated && currentUser?.role !== "LANDLORD" && (
         <section className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-semibold tracking-tight">
@@ -244,15 +242,23 @@ export default function HomePage() {
               </CardContent>
             </Card>
 
-            {/* Managed Buildings */}
+            {/* Verified Buildings */}
             <Card>
-              <CardHeader>
-                <CardTitle className="text-base">
-                  Verified Managed Buildings
-                </CardTitle>
-                <CardDescription>
-                  Buildings with direct landlord tour requests
-                </CardDescription>
+              <CardHeader className="flex flex-row items-start justify-between gap-2">
+                <div>
+                  <CardTitle className="text-base">
+                    Verified Buildings
+                  </CardTitle>
+                  <CardDescription>
+                    Buildings with direct landlord tour requests
+                  </CardDescription>
+                </div>
+                <Link
+                  href="/buildings"
+                  className="shrink-0 text-xs font-medium text-primary hover:underline"
+                >
+                  View all →
+                </Link>
               </CardHeader>
               <CardContent className="space-y-2.5">
                 {feed?.claimedBuildings.length ? (

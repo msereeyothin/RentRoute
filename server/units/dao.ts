@@ -1,5 +1,5 @@
 import { UnitListingModel } from "./model";
-import { isValidObjectId } from "../users/dao";
+import { PUBLIC_USER_PROJECTION, isValidObjectId } from "../users/dao";
 
 export interface UnitInput {
   unitNumber: string;
@@ -15,7 +15,15 @@ export default function UnitsDao() {
       .sort({ status: 1, availableDate: 1 })
       .lean();
 
-  const findByLandlord = (landlordId: string, onlyAvailable = false) => {
+  const findRecentAvailable = (limit: number) =>
+    UnitListingModel.find({ status: "AVAILABLE" })
+      .sort({ createdAt: -1 })
+      .limit(limit)
+      .populate("building", "placeId name address lat lon")
+      .populate("landlord", PUBLIC_USER_PROJECTION)
+      .lean();
+
+  const findByLandlord =(landlordId: string, onlyAvailable = false) => {
     if (!isValidObjectId(landlordId)) return Promise.resolve([]);
     const filter: Record<string, unknown> = { landlord: landlordId };
     if (onlyAvailable) filter.status = "AVAILABLE";
@@ -59,6 +67,7 @@ export default function UnitsDao() {
 
   return {
     findByBuilding,
+    findRecentAvailable,
     findByLandlord,
     createUnit,
     updateUnit,

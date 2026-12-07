@@ -3,21 +3,17 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { FiBookmark, FiHome, FiAlertCircle, FiArrowLeft } from "react-icons/fi";
+import { FiHome, FiAlertCircle, FiArrowLeft } from "react-icons/fi";
 import { useAuthStore } from "@/store/useAuthStore";
 import { getPublicProfile } from "@/services/userService";
-import {
-  getLandlordBuildings,
-  getSavedBuildings,
-} from "@/services/buildingService";
+import { getLandlordBuildings } from "@/services/buildingService";
 import { getLandlordUnits } from "@/services/listingService";
 import { getApiErrorMessage } from "@/services/api";
-import { formatCurrency, formatDate } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import type {
   AppUser,
   LandlordUnitWithBuilding,
   ManagedBuildingItem,
-  SavedBuildingEntry,
 } from "@/types";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -30,9 +26,6 @@ export default function PublicProfilePage() {
   const currentUser = useAuthStore((s) => s.currentUser);
 
   const [profile, setProfile] = useState<AppUser | null>(null);
-  const [savedBuildings, setSavedBuildings] = useState<SavedBuildingEntry[]>(
-    []
-  );
   const [managedBuildings, setManagedBuildings] = useState<
     ManagedBuildingItem[]
   >([]);
@@ -51,10 +44,7 @@ export default function PublicProfilePage() {
         if (!active) return;
         setProfile(user);
 
-        if (user.role === "RENTER") {
-          const saved = await getSavedBuildings(uid);
-          if (active) setSavedBuildings(saved);
-        } else {
+        if (user.role === "LANDLORD") {
           const [blds, units] = await Promise.all([
             getLandlordBuildings(uid),
             getLandlordUnits(uid, true),
@@ -144,97 +134,43 @@ export default function PublicProfilePage() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Left Column: Public Role Attributes */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Public Details</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2.5 text-sm">
-            {profile.role === "RENTER" ? (
-              <>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Target Budget</span>
-                  <span className="font-mono tabular-nums font-medium">
-                    {formatCurrency(profile.budget)}
+        {profile.role === "LANDLORD" && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Public Details</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2.5 text-sm">
+              {profile.companyName && (
+                <div className="flex justify-between gap-2">
+                  <span className="text-muted-foreground">Company</span>
+                  <span className="text-right font-medium">
+                    {profile.companyName}
                   </span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Target Move-In</span>
-                  <span className="font-medium">
-                    {formatDate(profile.moveInDate)}
+              )}
+              {profile.officePhone && (
+                <div className="flex justify-between gap-2">
+                  <span className="text-muted-foreground">Office Phone</span>
+                  <span className="font-mono font-medium">
+                    {profile.officePhone}
                   </span>
                 </div>
-              </>
-            ) : (
-              <>
-                {profile.companyName && (
-                  <div className="flex justify-between gap-2">
-                    <span className="text-muted-foreground">Company</span>
-                    <span className="text-right font-medium">
-                      {profile.companyName}
-                    </span>
-                  </div>
-                )}
-                {profile.officePhone && (
-                  <div className="flex justify-between gap-2">
-                    <span className="text-muted-foreground">Office Phone</span>
-                    <span className="font-mono font-medium">
-                      {profile.officePhone}
-                    </span>
-                  </div>
-                )}
-                {profile.licenseNumber && (
-                  <div className="flex justify-between gap-2">
-                    <span className="text-muted-foreground">License #</span>
-                    <span className="font-mono font-medium">
-                      {profile.licenseNumber}
-                    </span>
-                  </div>
-                )}
-              </>
-            )}
-
-            <div className="pt-2 text-xs text-muted-foreground">
-              Personal email and private phone are hidden on public profiles.
-            </div>
-          </CardContent>
-        </Card>
+              )}
+              {profile.licenseNumber && (
+                <div className="flex justify-between gap-2">
+                  <span className="text-muted-foreground">License #</span>
+                  <span className="font-mono font-medium">
+                    {profile.licenseNumber}
+                  </span>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
 
         {/* Right 2 Columns: Role-Specific Grouped Lists */}
         <div className="space-y-5 lg:col-span-2">
-          {profile.role === "RENTER" ? (
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <FiBookmark className="h-4 w-4 text-muted-foreground" />
-                  Saved Buildings ({savedBuildings.length})
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                {savedBuildings.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">
-                    No saved buildings yet.
-                  </p>
-                ) : (
-                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                    {savedBuildings.map(({ building }) => (
-                      <Link
-                        key={building.placeId}
-                        href={`/details/${encodeURIComponent(building.placeId)}`}
-                        className="rounded-lg border p-3 transition-colors hover:border-primary"
-                      >
-                        <div className="truncate text-sm font-semibold">
-                          {building.name}
-                        </div>
-                        <div className="truncate text-xs text-muted-foreground">
-                          {building.address}
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          ) : (
+          {profile.role === "LANDLORD" && (
             <>
               <Card>
                 <CardHeader>

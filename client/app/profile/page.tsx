@@ -186,15 +186,13 @@ function OwnProfileContent({ user }: { user: AppUser }) {
           </p>
         </div>
 
-        {user.role === "LANDLORD" && (
-          <Link
-            href={`/profile/${user._id}`}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
-          >
-            <FiExternalLink className="h-4 w-4" />
-            View Public Profile
-          </Link>
-        )}
+        <Link
+          href={`/profile/${user._id}`}
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+        >
+          <FiExternalLink className="h-4 w-4" />
+          View Public Profile
+        </Link>
       </div>
 
       {error && (
