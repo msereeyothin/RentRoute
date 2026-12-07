@@ -262,7 +262,7 @@ function OwnProfileContent({ user }: { user: AppUser }) {
               <div className="space-y-3 rounded-lg border border-dashed bg-muted/30 p-3">
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
                   <FiLock className="h-3.5 w-3.5" />
-                  Private Info (hidden from other visitors)
+                  Private Info (Only you can see this)
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="own-email">Email</Label>
@@ -300,7 +300,7 @@ function OwnProfileContent({ user }: { user: AppUser }) {
                       type="number"
                       min={0}
                       step={50}
-                      placeholder="2200"
+                      placeholder="2000"
                       value={budget}
                       onChange={(e) => setBudget(e.target.value)}
                       className="text-right font-mono"

@@ -511,9 +511,7 @@ export default function BuildingDetailsPage() {
             )
           ) : (
             <div className="rounded-lg border bg-muted/30 p-3.5 text-xs text-muted-foreground">
-              Signed in as a <strong className="text-foreground">Landlord</strong>.
-              Use the right panel to claim this building, manage amenities, and
-              publish unit availability.
+              Commute info not available to Landlords.
             </div>
           )}
         </div>

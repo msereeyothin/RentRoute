@@ -194,9 +194,6 @@ function CompareWorkspace({ idsParam }: { idsParam: string }) {
         <div className="flex items-center justify-between gap-2">
           <div>
             <h1 className="text-base font-bold">Compare Weekly Commutes</h1>
-            <p className="text-xs text-muted-foreground">
-              Click any ranked building to highlight its routes on the map.
-            </p>
           </div>
           <Link
             href="/destinations"
@@ -376,9 +373,6 @@ function CompareWorkspace({ idsParam }: { idsParam: string }) {
                 </div>
 
                 <div className="flex items-center justify-between text-xs">
-                  <Badge variant={isSelected ? "default" : "outline"} className="text-[11px]">
-                    {isSelected ? "Routes highlighted on map" : "Click to show routes"}
-                  </Badge>
                   <Link
                     href={`/details/${encodeURIComponent(row.placeId)}`}
                     onClick={(e) => e.stopPropagation()}

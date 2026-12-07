@@ -255,7 +255,7 @@ function DestinationsWorkspace() {
               </Badge>
             </div>
             <p className="text-xs text-muted-foreground">
-              Save up to {MAX_RENTER_DESTINATIONS} weekly places — pins appear live on the map.
+              Save up to {MAX_RENTER_DESTINATIONS} weekly places.
             </p>
           </div>
           <Link
@@ -299,7 +299,7 @@ function DestinationsWorkspace() {
 
           <div className="relative space-y-1">
             <Label htmlFor="dest-address" className="text-xs">
-              Address (Geoapify Autocomplete)
+              Address
             </Label>
             <Input
               id="dest-address"

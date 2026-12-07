@@ -127,27 +127,11 @@ export default function HomePage() {
       <section className="rounded-xl border bg-muted/40 p-6 sm:p-8">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
           <div className="max-w-2xl space-y-2">
-            <Badge variant="secondary" className="font-mono text-xs">
-              {!isHydrated
-                ? "RentRoute"
-                : !currentUser
-                  ? "Multi-Destination Commute Comparison"
-                  : currentUser.role === "RENTER"
-                    ? `Renter Workspace · @${currentUser.username}`
-                    : `Landlord Workspace · @${currentUser.username}`}
-            </Badge>
             <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
               {!currentUser
                 ? "Compare apartments by your real weekly commute."
                 : `Welcome back, ${currentUser.displayName}`}
             </h1>
-            <p className="text-sm text-muted-foreground sm:text-base">
-              {!currentUser
-                ? "Define campus, work, gym, and groceries once — RentRoute ranks candidate buildings by total weekly round-trip travel time on one interactive map."
-                : currentUser.role === "RENTER"
-                  ? "Track your saved buildings, manage your regular destinations, and compare weekly commute routes side-by-side."
-                  : "Claim buildings from the map catalog, publish unit availability, and respond to renter tour inquiries."}
-            </p>
           </div>
 
           <div className="flex flex-wrap gap-2.5">
@@ -323,13 +307,12 @@ export default function HomePage() {
                 <CardTitle className="text-base">
                   Your Saved Buildings ({savedBuildings.length})
                 </CardTitle>
-                <CardDescription>Most recently bookmarked</CardDescription>
               </div>
               <Link
                 href="/search"
                 className="text-xs font-medium text-primary hover:underline"
               >
-                + Find more
+                View Buildings →
               </Link>
             </CardHeader>
             <CardContent className="space-y-2">
@@ -367,9 +350,6 @@ export default function HomePage() {
                   <FiClock className="h-4 w-4 text-muted-foreground" />
                   Your Latest Ranking
                 </CardTitle>
-                <CardDescription>
-                  Total weekly round-trip commute (top 5 saved)
-                </CardDescription>
               </div>
               <Link
                 href="/compare"
@@ -412,7 +392,6 @@ export default function HomePage() {
                 <CardTitle className="text-base">
                   Your Destinations ({destinations.length})
                 </CardTitle>
-                <CardDescription>Weekly trips & travel modes</CardDescription>
               </div>
               <Link
                 href="/destinations"
@@ -449,7 +428,6 @@ export default function HomePage() {
                 <CardTitle className="text-base">
                   Tour Request Updates ({renterInquiries.length})
                 </CardTitle>
-                <CardDescription>Responses from landlords</CardDescription>
               </div>
               <Link
                 href="/profile"
@@ -509,7 +487,6 @@ export default function HomePage() {
                 <CardTitle className="text-base">
                   Managed Buildings ({managedBuildings.length})
                 </CardTitle>
-                <CardDescription>Buildings you&apos;ve claimed</CardDescription>
               </div>
               <Link
                 href="/manage"

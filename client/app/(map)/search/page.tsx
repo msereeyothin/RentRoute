@@ -210,12 +210,7 @@ function SearchSidebarContent({ criteriaParam }: { criteriaParam: string }) {
       {/* Search Form Header */}
       <div className="border-b p-4">
         <form onSubmit={handleSubmit} className="space-y-2">
-          <Label
-            htmlFor="building-search"
-            className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
-          >
-            Find Apartments by Neighborhood or Address
-          </Label>
+          <h1 className="text-base font-bold">Find Apartments</h1>
           <div className="flex gap-2">
             <div className="relative flex-1">
               <FiSearch className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -260,7 +255,9 @@ function SearchSidebarContent({ criteriaParam }: { criteriaParam: string }) {
                       onClick={() => handleQuickSearch(s.address)}
                       className="block w-full border-b px-3 py-2 text-left text-xs last:border-b-0 hover:bg-muted"
                     >
-                      <div className="font-medium text-foreground">{s.name}</div>
+                      <div className="font-medium text-foreground">
+                        {s.name}
+                      </div>
                       <div className="truncate text-muted-foreground">
                         {s.address}
                       </div>
@@ -299,7 +296,7 @@ function SearchSidebarContent({ criteriaParam }: { criteriaParam: string }) {
                 "rounded-md py-1.5 transition-colors",
                 effectiveTab === "search"
                   ? "bg-background text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
               Search Results{trimmedCriteria ? ` (${results.length})` : ""}
@@ -311,7 +308,7 @@ function SearchSidebarContent({ criteriaParam }: { criteriaParam: string }) {
                 "inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 transition-colors",
                 effectiveTab === "saved"
                   ? "bg-background text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
               <FiBookmark className="h-3.5 w-3.5" />
@@ -327,9 +324,12 @@ function SearchSidebarContent({ criteriaParam }: { criteriaParam: string }) {
           savedEntries.length === 0 ? (
             <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-6 text-center">
               <FiBookmark className="h-6 w-6 text-muted-foreground" />
-              <p className="mt-2 text-sm font-medium">No saved apartments yet</p>
+              <p className="mt-2 text-sm font-medium">
+                No saved apartments yet
+              </p>
               <p className="mt-1 text-xs text-muted-foreground">
-                Search for a neighborhood and bookmark buildings from their details page to see them here and on the map.
+                Search for a neighborhood and bookmark buildings from their
+                details page to see them here and on the map.
               </p>
             </div>
           ) : (
@@ -353,7 +353,7 @@ function SearchSidebarContent({ criteriaParam }: { criteriaParam: string }) {
                       "block rounded-lg border bg-card p-3 transition-all",
                       isHovered
                         ? "border-primary shadow-sm ring-1 ring-primary/30"
-                        : "hover:border-primary/60"
+                        : "hover:border-primary/60",
                     )}
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -398,8 +398,8 @@ function SearchSidebarContent({ criteriaParam }: { criteriaParam: string }) {
                     Find apartment buildings
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Search any neighborhood or address to plot Geoapify results
-                    on the map, check availability, and compare commutes.
+                    Search any neighborhood or address to check availability,
+                    and compare commutes.
                   </p>
                 </div>
 
@@ -432,7 +432,7 @@ function SearchSidebarContent({ criteriaParam }: { criteriaParam: string }) {
                             "block rounded-lg border bg-card p-3 transition-all",
                             isHovered
                               ? "border-primary shadow-sm ring-1 ring-primary/30"
-                              : "hover:border-primary/60"
+                              : "hover:border-primary/60",
                           )}
                         >
                           <div className="flex items-start justify-between gap-2">
@@ -494,7 +494,7 @@ function SearchSidebarContent({ criteriaParam }: { criteriaParam: string }) {
                         "block rounded-lg border bg-card p-3 transition-all",
                         isHovered
                           ? "border-primary shadow-sm ring-1 ring-primary/30"
-                          : "hover:border-primary/60"
+                          : "hover:border-primary/60",
                       )}
                     >
                       <div className="flex items-start justify-between gap-2">
