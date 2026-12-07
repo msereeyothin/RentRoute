@@ -22,7 +22,7 @@ export default function AllBuildingsPage() {
     <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 px-4 py-8 sm:px-6">
       <Link
         href="/"
-        className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
+        className="inline-flex items-center gap-1.5 text-sm text-link hover:underline"
       >
         <FiArrowLeft className="h-4 w-4" />
         Back to Home
@@ -73,7 +73,7 @@ export default function AllBuildingsPage() {
                 {ll && (
                   <Link
                     href={`/profile/${ll._id}`}
-                    className="inline-block text-xs font-medium text-primary hover:underline"
+                    className="inline-block text-xs font-medium text-link hover:underline"
                   >
                     Managed by {ll.companyName || ll.displayName} →
                   </Link>

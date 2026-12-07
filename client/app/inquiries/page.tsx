@@ -177,10 +177,10 @@ function InquiriesWorkspace({ statusParam }: { statusParam: string }) {
                       <Badge
                         variant={
                           inq.status === "ACCEPTED"
-                            ? "default"
+                            ? "secondary"
                             : inq.status === "DECLINED"
                               ? "destructive"
-                              : "secondary"
+                              : "pending"
                         }
                         className="text-xs"
                       >
@@ -206,7 +206,7 @@ function InquiriesWorkspace({ statusParam }: { statusParam: string }) {
                   {inq.renter && (
                     <Link
                       href={`/profile/${inq.renter._id}`}
-                      className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline"
+                      className="inline-flex items-center gap-1.5 font-medium text-link hover:underline"
                     >
                       <FiUser className="h-3.5 w-3.5" />
                       {inq.renter.displayName} (@{inq.renter.username}) →

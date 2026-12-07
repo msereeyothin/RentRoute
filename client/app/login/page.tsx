@@ -64,7 +64,7 @@ function LoginForm() {
         <CardContent>
           {searchParams.get("next") && (
             <div className="mb-4 rounded-md border bg-muted/60 px-3 py-2 text-xs text-muted-foreground">
-              Sign in to continue to <span className="font-mono">{safeNext}</span>.
+              Sign in to continue to <span className="tabular-nums">{safeNext}</span>.
             </div>
           )}
 
@@ -137,7 +137,7 @@ function LoginForm() {
                   ? `/register?next=${encodeURIComponent(safeNext)}`
                   : "/register"
               }
-              className="font-medium text-primary underline-offset-4 hover:underline"
+              className="font-medium text-link underline-offset-4 hover:underline"
             >
               Register here
             </Link>

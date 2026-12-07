@@ -83,7 +83,7 @@ export default function PublicProfilePage() {
       <main className="mx-auto w-full max-w-3xl flex-1 space-y-4 px-4 py-10">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
+          className="inline-flex items-center gap-1.5 text-sm text-link hover:underline"
         >
           <FiArrowLeft className="h-4 w-4" />
           Back to Home
@@ -151,7 +151,7 @@ export default function PublicProfilePage() {
               {profile.officePhone && (
                 <div className="flex justify-between gap-2">
                   <span className="text-muted-foreground">Office Phone</span>
-                  <span className="font-mono font-medium">
+                  <span className="tabular-nums font-medium">
                     {profile.officePhone}
                   </span>
                 </div>
@@ -159,7 +159,7 @@ export default function PublicProfilePage() {
               {profile.licenseNumber && (
                 <div className="flex justify-between gap-2">
                   <span className="text-muted-foreground">License #</span>
-                  <span className="font-mono font-medium">
+                  <span className="tabular-nums font-medium">
                     {profile.licenseNumber}
                   </span>
                 </div>

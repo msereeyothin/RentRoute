@@ -272,7 +272,7 @@ export default function AnonCommutePanel({
         <span>
           Try it now — add up to {MAX_ANON_DESTINATIONS} places
         </span>
-        <Badge variant="outline" className="font-mono text-[11px]">
+        <Badge variant="outline" className="tabular-nums text-[11px]">
           {destinations.length}/{MAX_ANON_DESTINATIONS}
         </Badge>
       </div>
@@ -295,7 +295,7 @@ export default function AnonCommutePanel({
               <FiClock className="h-3.5 w-3.5" />
               Weekly Total
             </span>
-            <span className="text-base font-bold font-mono tabular-nums text-foreground">
+            <span className="text-base font-bold tabular-nums text-foreground">
               {formatMinutes(result.weeklyMinutes)}
             </span>
           </div>
@@ -323,10 +323,10 @@ export default function AnonCommutePanel({
                         {leg.mode} · {leg.tripsPerWeek}×/wk RT
                       </div>
                     </td>
-                    <td className="py-1.5 text-right font-mono tabular-nums text-muted-foreground">
+                    <td className="py-1.5 text-right tabular-nums text-muted-foreground">
                       {leg.oneWayMinutes} min
                     </td>
-                    <td className="py-1.5 pl-2 text-right font-mono tabular-nums font-semibold text-foreground">
+                    <td className="py-1.5 pl-2 text-right tabular-nums font-semibold text-foreground">
                       {formatMinutes(leg.weeklyMinutes)}
                     </td>
                   </tr>
@@ -422,7 +422,7 @@ export default function AnonCommutePanel({
                   >
                     −
                   </Button>
-                  <span className="w-11 text-center font-mono tabular-nums text-[11px]">
+                  <span className="w-11 text-center tabular-nums text-[11px]">
                     {d.tripsPerWeek}×/wk
                   </span>
                   <Button
@@ -516,7 +516,7 @@ export default function AnonCommutePanel({
                 max={21}
                 value={tripsPerWeek}
                 onChange={(e) => setTripsPerWeek(Number(e.target.value) || 1)}
-                className="text-right font-mono"
+                className="text-right tabular-nums"
               />
             </div>
             <div className="space-y-1">
@@ -572,7 +572,7 @@ export default function AnonCommutePanel({
           Want to save buildings and compare up to 5 apartments side-by-side?{" "}
           <Link
             href={`/register?next=${encodeURIComponent(returnPath)}`}
-            className="font-medium text-primary hover:underline"
+            className="font-medium text-link hover:underline"
           >
             Create a Renter account
           </Link>

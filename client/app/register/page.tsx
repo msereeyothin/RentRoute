@@ -276,7 +276,7 @@ function RegisterForm() {
                     placeholder="e.g. 2200"
                     value={budget}
                     onChange={(e) => setBudget(e.target.value)}
-                    className="text-right font-mono"
+                    className="text-right tabular-nums"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -343,7 +343,7 @@ function RegisterForm() {
                   ? `/login?next=${encodeURIComponent(safeNext)}`
                   : "/login"
               }
-              className="font-medium text-primary underline-offset-4 hover:underline"
+              className="font-medium text-link underline-offset-4 hover:underline"
             >
               Log in
             </Link>

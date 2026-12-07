@@ -56,13 +56,13 @@ export default function PrivacyBanner() {
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-2.5 text-xs text-muted-foreground">
-          <FiShield className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+          <FiShield className="mt-0.5 h-4 w-4 shrink-0 text-link" />
           <p>
             RentRoute uses a session cookie to keep you signed in and stores your saved
             buildings and destinations privately. Read our{" "}
             <Link
               href="/privacy"
-              className="font-medium text-primary underline-offset-4 hover:underline"
+              className="font-medium text-link underline-offset-4 hover:underline"
             >
               Privacy Policy
             </Link>

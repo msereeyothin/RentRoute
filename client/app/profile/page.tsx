@@ -188,7 +188,7 @@ function OwnProfileContent({ user }: { user: AppUser }) {
 
         <Link
           href={`/profile/${user._id}`}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-link hover:underline"
         >
           <FiExternalLink className="h-4 w-4" />
           View Public Profile
@@ -207,7 +207,7 @@ function OwnProfileContent({ user }: { user: AppUser }) {
 
       {notice && (
         <div className="flex items-center gap-2 rounded-lg border bg-muted/50 px-3 py-2 text-sm text-foreground">
-          <FiCheck className="h-4 w-4 text-primary" />
+          <FiCheck className="h-4 w-4 text-link" />
           <span>{notice}</span>
         </div>
       )}
@@ -231,7 +231,7 @@ function OwnProfileContent({ user }: { user: AppUser }) {
                   type="text"
                   value={user.username}
                   disabled
-                  className="font-mono"
+                  className="tabular-nums"
                 />
               </div>
 
@@ -304,7 +304,7 @@ function OwnProfileContent({ user }: { user: AppUser }) {
                       placeholder="2000"
                       value={budget}
                       onChange={(e) => setBudget(e.target.value)}
-                      className="text-right font-mono"
+                      className="text-right tabular-nums"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -381,7 +381,7 @@ function OwnProfileContent({ user }: { user: AppUser }) {
                       You haven&apos;t saved any buildings yet.{" "}
                       <Link
                         href="/search"
-                        className="font-medium text-primary hover:underline"
+                        className="font-medium text-link hover:underline"
                       >
                         Search the map →
                       </Link>
@@ -445,10 +445,10 @@ function OwnProfileContent({ user }: { user: AppUser }) {
                             <Badge
                               variant={
                                 tr.status === "ACCEPTED"
-                                  ? "default"
+                                  ? "secondary"
                                   : tr.status === "DECLINED"
                                     ? "destructive"
-                                    : "secondary"
+                                    : "pending"
                               }
                               className="text-xs"
                             >
@@ -493,7 +493,7 @@ function OwnProfileContent({ user }: { user: AppUser }) {
                       No claimed buildings yet.{" "}
                       <Link
                         href="/search"
-                        className="font-medium text-primary hover:underline"
+                        className="font-medium text-link hover:underline"
                       >
                         Search & claim a building →
                       </Link>
@@ -516,7 +516,7 @@ function OwnProfileContent({ user }: { user: AppUser }) {
                           </p>
                           <Link
                             href={`/manage?building=${encodeURIComponent(b.placeId)}`}
-                            className="inline-block text-xs font-medium text-primary hover:underline"
+                            className="inline-block text-xs font-medium text-link hover:underline"
                           >
                             Manage units & amenities →
                           </Link>

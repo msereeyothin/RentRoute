@@ -1,7 +1,7 @@
 "use client";
 
 import "leaflet/dist/leaflet.css";
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import L from "leaflet";
 import {
@@ -21,6 +21,15 @@ import {
 
 const BOSTON_CENTER: [number, number] = [42.3496, -71.0968];
 
+// Brand ink, and deeper shades of the pastel palette so route lines stay visible.
+const INK = "#241b2f";
+const MODE_COLORS: Record<MapDestinationPin["mode"], string> = {
+  walk: "#4fa3e8",
+  bike: "#f06a9e",
+  transit: "#9b6fc0",
+  drive: INK,
+};
+
 function createBuildingIcon(
   pin: MapBuildingPin,
   isSelected: boolean,
@@ -28,18 +37,19 @@ function createBuildingIcon(
 ) {
   const emphasized = isSelected || isHovered;
   const size = isSelected ? 34 : isHovered ? 30 : 24;
+  // Pastel pins with an ink border so they read on the light map tiles.
   const fill = isSelected
-    ? "#0f172a"
+    ? INK
     : pin.isSaved
-      ? "#2563eb"
+      ? "#ffafcc"
       : pin.isClaimed
-        ? "#059669"
-        : "#334155";
+        ? "#a2d2ff"
+        : "#cdb4db";
   const ring = isSelected
-    ? "box-shadow: 0 0 0 6px rgba(15, 23, 42, 0.22);"
+    ? "box-shadow: 0 0 0 6px rgba(255, 175, 204, 0.6);"
     : isHovered
-      ? "box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.25);"
-      : "box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);";
+      ? "box-shadow: 0 0 0 4px rgba(162, 210, 255, 0.7);"
+      : "box-shadow: 0 2px 6px rgba(36, 27, 47, 0.3);";
 
   const bookmarkSvg = `<svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2.5A1.5 1.5 0 0 1 4.5 1h7A1.5 1.5 0 0 1 13 2.5v12.2a.5.5 0 0 1-.78.41L8 12.1l-4.22 3.01A.5.5 0 0 1 3 14.7V2.5z"/></svg>`;
 
@@ -52,11 +62,11 @@ function createBuildingIcon(
       height:${size}px;
       border-radius:9999px;
       background:${fill};
-      border:2.5px solid #ffffff;
+      border:2px solid ${isSelected ? "#ffffff" : INK};
       display:flex;
       align-items:center;
       justify-content:center;
-      color:#ffffff;
+      color:${isSelected ? "#ffffff" : INK};
       font-size:${emphasized ? 12 : 10}px;
       font-weight:700;
       transition:transform 150ms ease;
@@ -66,13 +76,8 @@ function createBuildingIcon(
 }
 
 function createDestinationIcon(dest: MapDestinationPin) {
-  const modeColors: Record<MapDestinationPin["mode"], string> = {
-    walk: "#16a34a",
-    bike: "#ea580c",
-    transit: "#7c3aed",
-    drive: "#0284c7",
-  };
-  const color = modeColors[dest.mode] || "#7c3aed";
+  const color = MODE_COLORS[dest.mode] || MODE_COLORS.transit;
+  const textColor = dest.mode === "walk" || dest.mode === "bike" ? INK : "#ffffff";
 
   return L.divIcon({
     className: "rentroute-destination-pin",
@@ -88,7 +93,7 @@ function createDestinationIcon(dest: MapDestinationPin) {
       display:flex;
       align-items:center;
       justify-content:center;
-      color:#ffffff;
+      color:${textColor};
       font-size:11px;
       font-weight:700;
     ">${dest.name.charAt(0).toUpperCase()}</div>`,
@@ -160,15 +165,7 @@ export default function MapView() {
   const hoveredPlaceId = useMapStore((s) => s.hoveredPlaceId);
   const setHoveredPlaceId = useMapStore((s) => s.setHoveredPlaceId);
 
-  const routeColors = useMemo(
-    () => ({
-      walk: "#16a34a",
-      bike: "#ea580c",
-      transit: "#7c3aed",
-      drive: "#0284c7",
-    }),
-    []
-  );
+  const routeColors = MODE_COLORS;
 
   return (
     <MapContainer

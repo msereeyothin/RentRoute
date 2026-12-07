@@ -82,7 +82,7 @@ export default function TourRequestModal({
               id="tour-modal-title"
               className="flex items-center gap-1.5 text-base font-semibold"
             >
-              <FiCalendar className="h-4 w-4 text-primary" />
+              <FiCalendar className="h-4 w-4 text-link" />
               Request a Tour
             </h3>
             <p className="mt-0.5 text-xs text-muted-foreground">

@@ -5,9 +5,16 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-    --font-heading: var(--font-geist-sans);
-    --font-sans: var(--font-geist-sans);
-    --font-mono: var(--font-geist-mono);
+    --font-heading: var(--font-quicksand);
+    --font-sans: var(--font-quicksand);
+    --font-logo: var(--font-fredoka);
+    --color-link: var(--link);
+    --color-pending: var(--pending);
+    --color-thistle: var(--brand-thistle);
+    --color-fairy: var(--brand-fairy);
+    --color-carnation: var(--brand-carnation);
+    --color-uranian: var(--brand-uranian);
+    --color-sky: var(--brand-sky);
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -48,73 +55,80 @@
     --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* RentRoute pastel palette: https://coolors.co/palette/cdb4db-ffc8dd-ffafcc-bde0fe-a2d2ff */
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
+    --brand-thistle: #cdb4db;
+    --brand-fairy: #ffc8dd;
+    --brand-carnation: #ffafcc;
+    --brand-uranian: #bde0fe;
+    --brand-sky: #a2d2ff;
+
+    --background: #ffffff;
+    --foreground: #241b2f;
+    --card: #fff7fa;
+    --card-foreground: #241b2f;
+    --popover: #ffffff;
+    --popover-foreground: #241b2f;
+    --primary: var(--brand-carnation);
+    --primary-foreground: #241b2f;
+    --secondary: var(--brand-uranian);
+    --secondary-foreground: #241b2f;
+    --muted: #f7f0fa;
+    --muted-foreground: #6b6275;
+    --accent: #f7f0fa;
+    --accent-foreground: #241b2f;
     --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
+    --border: #eadcf0;
+    --input: #eadcf0;
+    --ring: var(--brand-sky);
+    /* Pastels are too light for text: links and emphasis use deep pink (6.2:1 on white). */
+    --link: #b4235f;
+    --pending: #ebddf2;
+    --chart-1: var(--brand-carnation);
+    --chart-2: var(--brand-sky);
+    --chart-3: var(--brand-thistle);
+    --chart-4: #f06a9e;
+    --chart-5: #4fa3e8;
     --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
+    --sidebar: #ffffff;
+    --sidebar-foreground: #241b2f;
+    --sidebar-primary: var(--brand-carnation);
+    --sidebar-primary-foreground: #241b2f;
+    --sidebar-accent: #f7f0fa;
+    --sidebar-accent-foreground: #241b2f;
+    --sidebar-border: #eadcf0;
+    --sidebar-ring: var(--brand-sky);
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
+    --background: #1a1422;
+    --foreground: #fbeff5;
+    --card: #241b2f;
+    --card-foreground: #fbeff5;
+    --popover: #241b2f;
+    --popover-foreground: #fbeff5;
+    --primary: var(--brand-carnation);
+    --primary-foreground: #241b2f;
+    --secondary: #2c3d55;
+    --secondary-foreground: #fbeff5;
+    --muted: #2e2439;
+    --muted-foreground: #b9aec4;
+    --accent: #2e2439;
+    --accent-foreground: #fbeff5;
     --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+    --border: rgb(255 255 255 / 10%);
+    --input: rgb(255 255 255 / 15%);
+    --ring: var(--brand-sky);
+    --link: var(--brand-carnation);
+    --pending: #3d2f4a;
+    --sidebar: #241b2f;
+    --sidebar-foreground: #fbeff5;
+    --sidebar-primary: var(--brand-carnation);
+    --sidebar-primary-foreground: #241b2f;
+    --sidebar-accent: #2e2439;
+    --sidebar-accent-foreground: #fbeff5;
+    --sidebar-border: rgb(255 255 255 / 10%);
+    --sidebar-ring: var(--brand-sky);
 }
 
 @layer base {
@@ -122,9 +136,32 @@
     @apply border-border outline-ring/50;
     }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-medium;
     }
   html {
     @apply font-sans;
     }
+}
+/* RentRoute wordmark: four stacked copies of the text (blue outline, ink rim, fill, shine). */
+@layer components {
+  .rr-logo {
+    display: inline-grid;
+    font-family: var(--font-logo);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    padding: 0.12em 0.14em 0.2em;
+  }
+  .rr-logo > span { grid-area: 1 / 1; position: relative; }
+  .rr-logo-outline { z-index: 1; color: var(--brand-sky); -webkit-text-stroke: 0.17em var(--brand-sky); }
+  .rr-logo-rim { z-index: 2; color: #241b2f; -webkit-text-stroke: 0.05em #241b2f; }
+  .rr-logo-fill { z-index: 3; color: var(--brand-fairy); }
+  .rr-logo-shine {
+    z-index: 4;
+    color: transparent;
+    background: linear-gradient(180deg, rgb(255 255 255 / 55%) 0%, rgb(255 255 255 / 30%) 18%, rgb(255 255 255 / 0%) 30%);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
 }

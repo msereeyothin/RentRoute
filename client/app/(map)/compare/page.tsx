@@ -322,7 +322,7 @@ function CompareWorkspace({ idsParam }: { idsParam: string }) {
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-start gap-2.5 min-w-0">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground font-mono">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground tabular-nums">
                       {idx + 1}
                     </span>
                     <div className="min-w-0">
@@ -335,7 +335,7 @@ function CompareWorkspace({ idsParam }: { idsParam: string }) {
                     </div>
                   </div>
                   <div className="shrink-0 text-right">
-                    <div className="flex items-center justify-end gap-1 text-sm font-bold font-mono tabular-nums text-foreground">
+                    <div className="flex items-center justify-end gap-1 text-sm font-bold tabular-nums text-foreground">
                       <FiClock className="h-3.5 w-3.5 text-muted-foreground" />
                       {formatMinutes(row.weeklyMinutes)}
                     </div>
@@ -360,10 +360,10 @@ function CompareWorkspace({ idsParam }: { idsParam: string }) {
                           <td className="py-1 capitalize text-muted-foreground">
                             {leg.mode} · {leg.tripsPerWeek}×
                           </td>
-                          <td className="py-1 text-right font-mono tabular-nums text-muted-foreground">
+                          <td className="py-1 text-right tabular-nums text-muted-foreground">
                             {leg.oneWayMinutes}m ea
                           </td>
-                          <td className="py-1 pl-2 text-right font-mono tabular-nums font-medium text-foreground">
+                          <td className="py-1 pl-2 text-right tabular-nums font-medium text-foreground">
                             {formatMinutes(leg.weeklyMinutes)}
                           </td>
                         </tr>
@@ -376,7 +376,7 @@ function CompareWorkspace({ idsParam }: { idsParam: string }) {
                   <Link
                     href={`/details/${encodeURIComponent(row.placeId)}`}
                     onClick={(e) => e.stopPropagation()}
-                    className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+                    className="inline-flex items-center gap-1 font-medium text-link hover:underline"
                   >
                     Details <FiArrowRight className="h-3 w-3" />
                   </Link>

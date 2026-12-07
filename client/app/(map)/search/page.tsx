@@ -365,7 +365,7 @@ function SearchSidebarContent({ criteriaParam }: { criteriaParam: string }) {
                           {building.address}
                         </p>
                       </div>
-                      <FiBookmark className="mt-0.5 h-4 w-4 shrink-0 fill-current text-primary" />
+                      <FiBookmark className="mt-0.5 h-4 w-4 shrink-0 fill-current text-link" />
                     </div>
                     <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
                       <Badge variant="default" className="text-[11px]">
@@ -413,7 +413,7 @@ function SearchSidebarContent({ criteriaParam }: { criteriaParam: string }) {
                       <button
                         type="button"
                         onClick={() => setActiveTab("saved")}
-                        className="text-primary hover:underline"
+                        className="text-link hover:underline"
                       >
                         View all →
                       </button>
@@ -444,7 +444,7 @@ function SearchSidebarContent({ criteriaParam }: { criteriaParam: string }) {
                                 {building.address}
                               </p>
                             </div>
-                            <FiBookmark className="mt-0.5 h-3.5 w-3.5 shrink-0 fill-current text-primary" />
+                            <FiBookmark className="mt-0.5 h-3.5 w-3.5 shrink-0 fill-current text-link" />
                           </div>
                         </Link>
                       );
@@ -507,7 +507,7 @@ function SearchSidebarContent({ criteriaParam }: { criteriaParam: string }) {
                           </p>
                         </div>
                         {b.isSaved ? (
-                          <FiBookmark className="mt-0.5 h-4 w-4 shrink-0 fill-current text-primary" />
+                          <FiBookmark className="mt-0.5 h-4 w-4 shrink-0 fill-current text-link" />
                         ) : (
                           <FiMapPin className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
                         )}

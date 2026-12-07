@@ -255,7 +255,7 @@ export default function HomePage() {
                 </div>
                 <Link
                   href="/buildings"
-                  className="shrink-0 text-xs font-medium text-primary hover:underline"
+                  className="shrink-0 text-xs font-medium text-link hover:underline"
                 >
                   View all →
                 </Link>
@@ -284,7 +284,7 @@ export default function HomePage() {
                         {ll && (
                           <Link
                             href={`/profile/${ll._id}`}
-                            className="inline-block text-xs font-medium text-primary hover:underline"
+                            className="inline-block text-xs font-medium text-link hover:underline"
                           >
                             Managed by {ll.companyName || ll.displayName} →
                           </Link>
@@ -316,7 +316,7 @@ export default function HomePage() {
               </div>
               <Link
                 href="/search"
-                className="text-xs font-medium text-primary hover:underline"
+                className="text-xs font-medium text-link hover:underline"
               >
                 View Buildings →
               </Link>
@@ -359,7 +359,7 @@ export default function HomePage() {
               </div>
               <Link
                 href="/compare"
-                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-medium text-link hover:underline"
               >
                 Full compare <FiArrowRight className="h-3 w-3" />
               </Link>
@@ -377,12 +377,12 @@ export default function HomePage() {
                     className="flex items-center justify-between gap-2 rounded-lg border p-3 text-sm transition-colors hover:border-primary"
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-bold font-mono text-primary-foreground">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-bold tabular-nums text-primary-foreground">
                         {idx + 1}
                       </span>
                       <span className="truncate font-medium">{row.name}</span>
                     </div>
-                    <span className="shrink-0 font-mono tabular-nums font-semibold">
+                    <span className="shrink-0 tabular-nums font-semibold">
                       {formatMinutes(row.weeklyMinutes)}
                     </span>
                   </Link>
@@ -401,7 +401,7 @@ export default function HomePage() {
               </div>
               <Link
                 href="/destinations"
-                className="text-xs font-medium text-primary hover:underline"
+                className="text-xs font-medium text-link hover:underline"
               >
                 Manage →
               </Link>
@@ -418,7 +418,7 @@ export default function HomePage() {
                     className="flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm"
                   >
                     <span className="truncate font-medium">{d.name}</span>
-                    <span className="shrink-0 font-mono text-xs text-muted-foreground capitalize">
+                    <span className="shrink-0 tabular-nums text-xs text-muted-foreground capitalize">
                       {d.tripsPerWeek}×/wk · {d.mode}
                     </span>
                   </div>
@@ -437,7 +437,7 @@ export default function HomePage() {
               </div>
               <Link
                 href="/profile"
-                className="text-xs font-medium text-primary hover:underline"
+                className="text-xs font-medium text-link hover:underline"
               >
                 All requests →
               </Link>
@@ -462,10 +462,10 @@ export default function HomePage() {
                       <Badge
                         variant={
                           tr.status === "ACCEPTED"
-                            ? "default"
+                            ? "secondary"
                             : tr.status === "DECLINED"
                               ? "destructive"
-                              : "secondary"
+                              : "pending"
                         }
                         className="shrink-0 text-xs"
                       >
@@ -496,7 +496,7 @@ export default function HomePage() {
               </div>
               <Link
                 href="/manage"
-                className="text-xs font-medium text-primary hover:underline"
+                className="text-xs font-medium text-link hover:underline"
               >
                 Manage →
               </Link>
@@ -533,7 +533,7 @@ export default function HomePage() {
               </div>
               <Link
                 href="/inquiries?status=PENDING"
-                className="text-xs font-medium text-primary hover:underline"
+                className="text-xs font-medium text-link hover:underline"
               >
                 Inbox →
               </Link>
@@ -574,7 +574,7 @@ export default function HomePage() {
               </div>
               <Link
                 href="/manage"
-                className="text-xs font-medium text-primary hover:underline"
+                className="text-xs font-medium text-link hover:underline"
               >
                 Edit units →
               </Link>

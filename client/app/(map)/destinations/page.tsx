@@ -250,7 +250,7 @@ function DestinationsWorkspace() {
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-base font-bold">My Destinations</h1>
-              <Badge variant="outline" className="font-mono text-[11px]">
+              <Badge variant="outline" className="tabular-nums text-[11px]">
                 {destinations.length}/{MAX_RENTER_DESTINATIONS}
               </Badge>
             </div>
@@ -349,7 +349,7 @@ function DestinationsWorkspace() {
                 max={21}
                 value={tripsPerWeek}
                 onChange={(e) => setTripsPerWeek(Number(e.target.value) || 1)}
-                className="text-right font-mono"
+                className="text-right tabular-nums"
               />
             </div>
 
@@ -462,7 +462,7 @@ function DestinationsWorkspace() {
                   >
                     −
                   </Button>
-                  <Badge variant="secondary" className="font-mono tabular-nums">
+                  <Badge variant="secondary" className="tabular-nums">
                     {dest.tripsPerWeek}×/wk
                   </Badge>
                   <Button

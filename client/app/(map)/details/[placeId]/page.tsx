@@ -294,7 +294,7 @@ export default function BuildingDetailsPage() {
       <div className="w-full bg-background/95 p-6 lg:pointer-events-auto lg:w-[360px] lg:border-r">
         <Link
           href="/search"
-          className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
+          className="inline-flex items-center gap-1.5 text-sm text-link hover:underline"
         >
           <FiArrowLeft className="h-4 w-4" />
           Back to Apartments
@@ -403,7 +403,7 @@ export default function BuildingDetailsPage() {
             {currentUser?.role === "RENTER" && (
               <Link
                 href="/compare"
-                className="text-xs font-medium text-primary hover:underline"
+                className="text-xs font-medium text-link hover:underline"
               >
                 Compare →
               </Link>
@@ -434,7 +434,7 @@ export default function BuildingDetailsPage() {
                   <span className="text-xs font-medium text-muted-foreground">
                     Total Weekly Commute
                   </span>
-                  <span className="text-base font-bold font-mono tabular-nums text-foreground">
+                  <span className="text-base font-bold tabular-nums text-foreground">
                     {formatMinutes(commute.weeklyMinutes)}
                   </span>
                 </div>
@@ -462,10 +462,10 @@ export default function BuildingDetailsPage() {
                               {leg.mode} · {leg.tripsPerWeek}×/wk RT
                             </div>
                           </td>
-                          <td className="py-2 text-right font-mono tabular-nums text-muted-foreground">
+                          <td className="py-2 text-right tabular-nums text-muted-foreground">
                             {leg.oneWayMinutes} min
                           </td>
-                          <td className="py-2 pl-2 text-right font-mono tabular-nums font-semibold text-foreground">
+                          <td className="py-2 pl-2 text-right tabular-nums font-semibold text-foreground">
                             {formatMinutes(leg.weeklyMinutes)}
                           </td>
                         </tr>
@@ -492,7 +492,7 @@ export default function BuildingDetailsPage() {
             ) : (
               <div className="rounded-lg border bg-muted/30 p-3.5 space-y-2">
                 <div className="flex items-center gap-2 text-sm font-medium">
-                  <FiCompass className="h-4 w-4 text-primary" />
+                  <FiCompass className="h-4 w-4 text-link" />
                   <span>No destinations set yet</span>
                 </div>
                 <p className="text-xs text-muted-foreground">
@@ -706,7 +706,7 @@ export default function BuildingDetailsPage() {
               {details.isManagedByMe && (
                 <Link
                   href={`/manage?building=${encodeURIComponent(details.placeId)}`}
-                  className="text-xs font-medium text-primary hover:underline"
+                  className="text-xs font-medium text-link hover:underline"
                 >
                   Manage Units →
                 </Link>
@@ -726,7 +726,7 @@ export default function BuildingDetailsPage() {
                       </span>
                       <Badge
                         variant={
-                          unit.status === "AVAILABLE" ? "default" : "secondary"
+                          unit.status === "AVAILABLE" ? "available" : "muted"
                         }
                         className="text-[11px]"
                       >

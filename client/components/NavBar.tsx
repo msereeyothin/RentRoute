@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { FiMapPin, FiMenu, FiX, FiLogOut, FiUser } from "react-icons/fi";
+import { FiMenu, FiX, FiLogOut, FiUser } from "react-icons/fi";
+import Logo from "@/components/Logo";
 import { useAuthStore } from "@/store/useAuthStore";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -56,14 +57,8 @@ export default function NavBar() {
     <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         {/* Brand / Home */}
-        <Link
-          href="/"
-          className="flex items-center gap-2 font-semibold tracking-tight text-foreground"
-        >
-          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
-            <FiMapPin className="h-4 w-4" />
-          </span>
-          <span className="text-base">RentRoute</span>
+        <Link href="/" aria-label="RentRoute home" className="-ml-1 flex items-center rounded-md">
+          <Logo className="text-[26px]" />
         </Link>
 
         {/* Desktop Nav Links */}
@@ -99,7 +94,7 @@ export default function NavBar() {
                 <span className="max-w-[140px] truncate font-medium">
                   {currentUser.displayName}
                 </span>
-                <Badge variant="secondary" className="text-[11px]">
+                <Badge variant="outline" className="text-[11px]">
                   {currentUser.role === "RENTER" ? "Renter" : "Landlord"}
                 </Badge>
               </Link>
@@ -170,7 +165,7 @@ export default function NavBar() {
                 >
                   <FiUser className="h-4 w-4 text-muted-foreground" />
                   <span>{currentUser.displayName}</span>
-                  <Badge variant="secondary" className="text-[11px]">
+                  <Badge variant="outline" className="text-[11px]">
                     {currentUser.role === "RENTER" ? "Renter" : "Landlord"}
                   </Badge>
                 </Link>

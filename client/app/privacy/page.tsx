@@ -6,7 +6,7 @@ export default function PrivacyPolicyPage() {
     <main className="mx-auto w-full max-w-3xl flex-1 space-y-6 px-4 py-8 sm:px-6">
       <Link
         href="/"
-        className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
+        className="inline-flex items-center gap-1.5 text-sm text-link hover:underline"
       >
         <FiArrowLeft className="h-4 w-4" />
         Back to Home
@@ -14,7 +14,7 @@ export default function PrivacyPolicyPage() {
 
       <div className="space-y-2">
         <div className="flex items-center gap-2">
-          <FiShield className="h-5 w-5 text-primary" />
+          <FiShield className="h-5 w-5 text-link" />
           <h1 className="text-2xl font-bold tracking-tight">Privacy Policy</h1>
         </div>
         <p className="text-sm text-muted-foreground">
@@ -50,7 +50,7 @@ export default function PrivacyPolicyPage() {
           profile pages. For landlords, your business contact information and
           available apartments and listings visible on your public profile page.
           You can view and edit your private fields at any time from your own{" "}
-          <Link href="/profile" className="text-primary hover:underline">
+          <Link href="/profile" className="text-link hover:underline">
             Profile
           </Link>{" "}
           page.

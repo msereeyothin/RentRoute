@@ -260,7 +260,7 @@ function ManageWorkspace({ selectedPlaceId }: { selectedPlaceId: string }) {
 
       {notice && (
         <div className="flex items-center gap-2 rounded-lg border bg-muted/50 px-3 py-2 text-sm text-foreground">
-          <FiCheck className="h-4 w-4 text-primary" />
+          <FiCheck className="h-4 w-4 text-link" />
           <span>{notice}</span>
         </div>
       )}
@@ -437,7 +437,7 @@ function ManageWorkspace({ selectedPlaceId }: { selectedPlaceId: string }) {
                         max={10}
                         value={bedrooms}
                         onChange={(e) => setBedrooms(e.target.value)}
-                        className="text-right font-mono"
+                        className="text-right tabular-nums"
                       />
                     </div>
                     <div className="space-y-1">
@@ -452,7 +452,7 @@ function ManageWorkspace({ selectedPlaceId }: { selectedPlaceId: string }) {
                         step={0.5}
                         value={bathrooms}
                         onChange={(e) => setBathrooms(e.target.value)}
-                        className="text-right font-mono"
+                        className="text-right tabular-nums"
                       />
                     </div>
                     <div className="space-y-1">
@@ -511,8 +511,8 @@ function ManageWorkspace({ selectedPlaceId }: { selectedPlaceId: string }) {
                               <Badge
                                 variant={
                                   u.status === "AVAILABLE"
-                                    ? "default"
-                                    : "secondary"
+                                    ? "available"
+                                    : "muted"
                                 }
                                 className="text-xs"
                               >
