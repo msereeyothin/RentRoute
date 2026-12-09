@@ -27,7 +27,10 @@ export default function BuildingRoutes(app: Express) {
     const existing = await dao.findByPlaceId(placeId);
     if (existing) return existing;
 
-    const remote = await getPlaceDetails(placeId);
+    const remote = await getPlaceDetails(placeId).catch((err) => {
+      console.error("Geoapify place-details lookup failed:", err);
+      return null;
+    });
     if (remote) {
       return dao.upsertBuilding({
         // Always key by the requested URL placeId so subsequent lookups match consistently
@@ -144,7 +147,10 @@ export default function BuildingRoutes(app: Express) {
     try {
       const placeId = String(req.params.placeId);
       const [remote, local] = await Promise.all([
-        getPlaceDetails(placeId).catch(() => null),
+        getPlaceDetails(placeId).catch((err) => {
+          console.error("Geoapify place-details lookup failed:", err);
+          return null;
+        }),
         dao.findByPlaceId(placeId),
       ]);
 

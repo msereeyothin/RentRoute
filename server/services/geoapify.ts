@@ -30,9 +30,11 @@ interface GeoFeature {
     lon?: number;
     categories?: string[];
     result_type?: string;
+    feature_type?: string;
   };
   geometry?: {
-    coordinates?: [number, number];
+    type?: string;
+    coordinates?: unknown;
   };
 }
 
@@ -46,12 +48,31 @@ function getApiKey(): string {
   return key;
 }
 
-function normalizeFeature(feature: GeoFeature): GeoapifyBuilding | null {
+function normalizeFeature(
+  feature: GeoFeature,
+  fallbackPlaceId?: string
+): GeoapifyBuilding | null {
   const p = feature.properties;
-  if (!p || !p.place_id) return null;
+  const placeId = p?.place_id || fallbackPlaceId; // Use a fallback in case Geoapify doesn't return a place_id for some reason
+  if (!p || !placeId) return null;
 
-  const lon = p.lon ?? feature.geometry?.coordinates?.[0];
-  const lat = p.lat ?? feature.geometry?.coordinates?.[1];
+  const pointCoords =
+    (!feature.geometry?.type || feature.geometry.type === "Point") &&
+    Array.isArray(feature.geometry?.coordinates)
+      ? feature.geometry.coordinates
+      : undefined;
+  const lon =
+    typeof p.lon === "number"
+      ? p.lon
+      : typeof pointCoords?.[0] === "number"
+        ? pointCoords[0]
+        : undefined;
+  const lat =
+    typeof p.lat === "number"
+      ? p.lat
+      : typeof pointCoords?.[1] === "number"
+        ? pointCoords[1]
+        : undefined;
   if (typeof lat !== "number" || typeof lon !== "number") return null;
 
   const streetLine =
@@ -67,7 +88,7 @@ function normalizeFeature(feature: GeoFeature): GeoapifyBuilding | null {
   ).trim();
 
   return {
-    placeId: p.place_id,
+    placeId,
     name,
     address,
     lat,
@@ -178,8 +199,10 @@ export async function getPlaceDetails(
   }
 
   const data = (await res.json()) as { features?: GeoFeature[] };
-  const first = data.features?.[0];
-  return first ? normalizeFeature(first) : null;
+  const detailsFeature =
+    data.features?.find((f) => f.properties?.feature_type === "details") ??
+    data.features?.[0];
+  return detailsFeature ? normalizeFeature(detailsFeature, placeId) : null;
 }
 
 export async function autocompleteAddress(
